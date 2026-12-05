@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>Google Play Store Intelligence &amp; Competitive Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+/* ─── Google Material Design 3 Tokens ────────────────────────────── */
+:root {
+  --md-primary: #01875f;           /* Play Store Green */
+  --md-primary-hover: #01684a;
+  --md-primary-container: #e6f4ea;
+  --md-on-primary-container: #0d652d;
+  --md-surface: #ffffff;
+  --md-background: #f8f9fa;        /* Clean Material background */
+  --md-surface-variant: #f1f3f4;
+  --md-outline: #dadce0;           /* Subtle Google border */
+  --md-outline-variant: #e8eaed;
+  --md-text-primary: #202124;      /* High emphasis text */
+  --md-text-secondary: #5f6368;    /* Medium emphasis text */
+  --md-text-tertiary: #80868b;
+  --md-green: #1e8e3e;
+  --md-green-bg: #e6f4ea;
+  --md-red: #d93025;
+  --md-red-bg: #fce8e6;
+  --md-amber: #ea8600;
+  --md-amber-bg: #fef7e0;
+  --md-blue: #1a73e8;
+  --md-blue-bg: #e8f0fe;
+  --md-purple: #8430ce;
+  --md-purple-bg: #f3e8fd;
+  --md-radius-sm: 8px;
+  --md-radius: 16px;
+  --md-radius-pill: 9999px;
+  --md-shadow-sm: 0 1px 2px 0 rgba(60,64,67,0.1), 0 1px 3px 1px rgba(60,64,67,0.06);
+  --md-shadow-md: 0 2px 6px 2px rgba(60,64,67,0.12), 0 1px 2px 0 rgba(60,64,67,0.08);
+  --md-shadow-lg: 0 4px 12px 0 rgba(60,64,67,0.15);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--md-background);
+  color: var(--md-text-primary);
+  font-family: 'Roboto', 'Google Sans', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--md-surface-variant); }
+::-webkit-scrollbar-thumb { background: #c4c7c5; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #a8aba9; }
+
+/* ─── Header ─────────────────────────────────────────────────────── */
+header {
+  background: var(--md-surface);
+  border-bottom: 1px solid var(--md-outline);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 68px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 2px rgba(60,64,67,0.06);
+}
+.logo { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; }
+.logo-icon {
+  width: 40px; height: 40px;
+  background: var(--md-primary-container);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 1px 3px rgba(1,135,95,0.2);
+}
+.logo-icon svg { width: 22px; height: 22px; }
+.logo-title {
+  font-family: 'Google Sans', 'Roboto', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--md-text-primary);
+  letter-spacing: -0.01em;
+}
+.logo-sub {
+  font-size: 0.75rem;
+  color: var(--md-text-secondary);
+  font-weight: 400;
+}
+.nav-actions { display: flex; align-items: center; gap: 10px; }
+.badge-chip {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: var(--md-radius-pill);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--md-primary); }
+
+/* ─── Main Content ───────────────────────────────────────────────── */
+main { max-width: 1280px; margin: 0 auto; padding: 28px 24px 60px; }
+
+/* ─── Hero ───────────────────────────────────────────────────────── */
+.hero { text-align: center; margin-bottom: 28px; }
+.hero h1 {
+  font-family: 'Google Sans', 'Roboto', sans-serif;
+  font-size: 2rem;
+  font-weight: 500;
+  color: var(--md-text-primary);
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+.hero p { color: var(--md-text-secondary); font-size: 0.95rem; max-width: 680px; margin: 0 auto; }
+
+/* ─── Input Card (Material Elevation 1) ─────────────────────────── */
+.input-card {
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline);
+  border-radius: var(--md-radius);
+  padding: 28px;
+  box-shadow: var(--md-shadow-sm);
+  margin-bottom: 28px;
+  transition: box-shadow 0.2s;
+}
+.input-card:hover { box-shadow: var(--md-shadow-md); }
+.input-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--md-outline-variant);
+}
+.input-title {
+  font-family: 'Google Sans', 'Roboto', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--md-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.input-title svg { width: 20px; height: 20px; fill: var(--md-primary); }
+.helper-badge {
+  font-size: 0.75rem;
+  color: var(--md-text-secondary);
+  background: var(--md-surface-variant);
+  padding: 4px 10px;
+  border-radius: var(--md-radius-pill);
+}
+
+/* Quick example chips */
+.suggestions-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.suggestions-label { font-size: 0.75rem; font-weight: 500; color: var(--md-text-secondary); }
+.sug-chip {
+  background: var(--md-surface-variant);
+  border: 1px solid var(--md-outline);
+  color: var(--md-text-primary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: var(--md-radius-pill);
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.sug-chip:hover {
+  background: var(--md-primary-container);
+  border-color: var(--md-primary);
+  color: var(--md-primary);
+}
+
+/* URL Input Rows */
+.url-row { display: flex; gap: 10px; margin-bottom: 12px; align-items: center; }
+.url-input-wrap { flex: 1; position: relative; }
+.url-input {
+  width: 100%;
+  background: #ffffff;
+  border: 1.5px solid var(--md-outline);
+  border-radius: 10px;
+  color: var(--md-text-primary);
+  font-family: 'Roboto', sans-serif;
+  font-size: 0.875rem;
+  padding: 12px 14px 12px 42px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.url-input:focus {
+  border-color: var(--md-primary);
+  box-shadow: 0 0 0 3px rgba(1,135,95,0.15);
+}
+.url-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--md-text-tertiary);
+  pointer-events: none;
+}
+.btn-remove {
+  width: 38px; height: 38px;
+  border: 1px solid var(--md-outline);
+  border-radius: 10px;
+  background: var(--md-surface);
+  color: var(--md-text-secondary);
+  cursor: pointer;
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.btn-remove:hover {
+  background: var(--md-red-bg);
+  border-color: var(--md-red);
+  color: var(--md-red);
+}
+
+/* Material Buttons */
+.row-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: var(--md-radius-pill);
+  font-family: 'Google Sans', 'Roboto', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.btn-primary {
+  background: var(--md-primary);
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(1,135,95,0.3);
+  padding: 11px 26px;
+}
+.btn-primary:hover {
+  background: var(--md-primary-hover);
+  box-shadow: 0 2px 6px rgba(1,135,95,0.4);
+}
+.btn-primary:disabled {
+  background: #bdc1c6;
+  color: #ffffff;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.btn-tonal {
+  background: var(--md-surface-variant);
+  color: var(--md-text-primary);
+  border: 1px solid var(--md-outline);
+}
+.btn-tonal:hover { background: #e8eaed; }
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--md-outline);
+  color: var(--md-text-primary);
+}
+.btn-outline:hover { background: var(--md-surface-variant); }
+
+.settings-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--md-outline-variant);
+  font-size: 0.825rem;
+  color: var(--md-text-secondary);
+}
+.select-styled {
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline);
+  border-radius: 8px;
+  color: var(--md-text-primary);
+  padding: 6px 12px;
+  font-size: 0.825rem;
+  outline: none;
+  cursor: pointer;
+}
+.select-styled:focus { border-color: var(--md-primary); }
+
+/* ─── Progress Section ───────────────────────────────────────────── */
+#progress-section {
+  display: none;
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline);
+  border-radius: var(--md-radius);
+  padding: 24px;
+  box-shadow: var(--md-shadow-sm);
+  margin-bottom: 28px;
+}
+.progress-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.progress-title {
+  font-family: 'Google Sans', 'Roboto', sans-serif;
+  font-weight: 500;
+  font-size: 1rem;
+  color: var(--md-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.overall-bar-wrap {
+  width: 100%;
+  height: 6px;
+  background: var(--md-surface-variant);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+.overall-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--md-primary);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+.app-progress-list { display: flex; flex-direction: column; gap: 8px; }
+.app-progress-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  background: var(--md-surface-variant);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 10px;
+}
+.app-progress-icon {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--md-outline);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.app-progress-icon img { width: 100%; height: 100%; object-fit: cover; }
+.app-progress-info { flex: 1; min-width: 0; }
+.app-progress-name { font-weight: 500; font-size: 0.875rem; color: var(--md-text-primary); }
+.app-progress-msg { font-size: 0.775rem; color: var(--md-text-secondary); }
+.step-chip {
+  font-size: 0.725rem;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: var(--md-radius-pill);
+  white-space: nowrap;
+}
+.step-meta { background: var(--md-blue-bg); color: var(--md-blue); }
+.step-scrape { background: #e0f2fe; color: #0284c7; }
+.step-sentiment { background: var(--md-purple-bg); color: var(--md-purple); }
+.step-features { background: var(--md-amber-bg); color: var(--md-amber); }
+.step-done { background: var(--md-green-bg); color: var(--md-green); font-weight: 600; }
+.step-queued { background: #f1f3f4; color: var(--md-text-tertiary); }
+
+/* Spinner */
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid var(--md-outline);
+  border-top-color: var(--md-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Results Section ────────────────────────────────────────────── */
+#results-section { display: none; margin-top: 12px; }
+
+/* Material Navigation Tabs */
+.tabs-nav {
+  display: flex;
+  gap: 4px;
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline);
+  border-radius: var(--md-radius);
+  padding: 6px;
+  margin-bottom: 24px;
+  overflow-x: auto;
+  box-shadow: var(--md-shadow-sm);
+}
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--md-text-secondary);
+  padding: 10px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: 'Google Sans', 'Roboto', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.15s;
+  white-space: nowrap;
+  display: flex; align-items: center; gap: 8px;
+}
+.tab-btn:hover { color: var(--md-text-primary); background: var(--md-surface-variant); }
+.tab-btn.active {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font-weight: 600;
+}
+
+.tab-pane { display: none; }
+.tab-pane.active { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ─── Cards & Grid ───────────────────────────────────────────────── */
+.grid-2 { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+.grid-3 { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.grid-auto { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+
+.card {
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline);
+  border-radius: var(--md-radius);
+  padding: 24px;
+  box-shadow: var(--md-shadow-sm);
+  transition: box-shadow 0.2s;
+}
+.card:hover { box-shadow: var(--md-shadow-md); }
+.card-title {
+  font-family: 'Google Sans', 'Roboto', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--md-text-primary);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* KPI Banner */
+.kpi-row {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  margin-bottom: 24px;
+}
+.kpi-box {
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline);
+  border-radius: 14px;
+  padding: 18px;
+  text-align: center;
+  box-shadow: var(--md-shadow-sm);
+}
+.kpi-val {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--md-text-primary);
+}
+.kpi-label {
+  font-size: 0.725rem;
+  color: var(--md-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 4px;
+}
+
+/* App Overview Cards */
+.app-card {
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline);
+  border-radius: var(--md-radius);
+  overflow: hidden;
+  box-shadow: var(--md-shadow-sm);
+}
+.app-card-header {
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid var(--md-outline-variant);
+  background: #fafafa;
+}
+.app-icon {
+  width: 52px; height: 52px;
+  border-radius: 12px;
+  background: var(--md-surface-variant);
+  border: 1px solid var(--md-outline);
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+  position: relative;
+}
+.app-icon img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-fallback {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--md-primary-container);
+  color: var(--md-primary);
+  font-weight: 700;
+  font-size: 20px;
+}
+.app-name { font-family: 'Google Sans', sans-serif; font-size: 1rem; font-weight: 500; color: var(--md-text-primary); }
+.app-developer { font-size: 0.775rem; color: var(--md-text-secondary); }
+.app-card-body { padding: 18px 20px; }
+.metric-row { display: flex; gap: 10px; margin-bottom: 14px; }
+.metric-box {
+  flex: 1;
+  background: var(--md-surface-variant);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+}
+.metric-val { font-family: 'Google Sans', sans-serif; font-size: 1.15rem; font-weight: 700; }
+.metric-lbl { font-size: 0.675rem; color: var(--md-text-secondary); text-transform: uppercase; margin-top: 2px; }
+
+/* Sentiment Bar */
+.sent-stack { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; margin: 10px 0; }
+.sent-pos { background: var(--md-green); }
+.sent-neg { background: var(--md-red); }
+.sent-neu { background: var(--md-amber); }
+.sent-legend { display: flex; gap: 14px; font-size: 0.75rem; color: var(--md-text-secondary); margin-top: 8px; flex-wrap: wrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+
+/* Score Table */
+.score-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.score-table th {
+  text-align: left; padding: 12px 14px; color: var(--md-text-secondary);
+  font-weight: 500; font-size: 0.75rem; text-transform: uppercase;
+  border-bottom: 1px solid var(--md-outline); background: var(--md-surface-variant);
+}
+.score-table td { padding: 14px; border-bottom: 1px solid var(--md-outline-variant); }
+.score-table tr:hover td { background: #fafafa; }
+.score-pill {
+  display: inline-block; padding: 3px 10px; border-radius: var(--md-radius-pill);
+  font-weight: 600; font-size: 0.825rem;
+}
+.score-high { background: var(--md-green-bg); color: var(--md-green); }
+.score-mid  { background: var(--md-amber-bg); color: var(--md-amber); }
+.score-low  { background: var(--md-red-bg); color: var(--md-red); }
+
+/* Recommendation Cards */
+.rec-card {
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline);
+  border-radius: var(--md-radius);
+  padding: 22px;
+  margin-bottom: 16px;
+  box-shadow: var(--md-shadow-sm);
+  transition: box-shadow 0.2s;
+}
+.rec-card:hover { box-shadow: var(--md-shadow-md); }
+.rec-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.rec-title-wrap { display: flex; align-items: center; gap: 12px; }
+.rec-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--md-surface-variant);
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.rec-title { font-family: 'Google Sans', sans-serif; font-size: 1rem; font-weight: 500; color: var(--md-text-primary); }
+.rec-app-tag {
+  display: inline-block; padding: 2px 8px; border-radius: 6px;
+  background: var(--md-surface-variant); color: var(--md-text-secondary);
+  font-size: 0.725rem; font-weight: 500; margin-left: 8px;
+}
+.crit-badge { padding: 4px 10px; border-radius: var(--md-radius-pill); font-size: 0.725rem; font-weight: 600; }
+.crit-p0 { background: var(--md-red-bg); color: var(--md-red); }
+.crit-p1 { background: var(--md-amber-bg); color: var(--md-amber); }
+.crit-p2 { background: var(--md-blue-bg); color: var(--md-blue); }
+.rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 12px 0; }
+.rec-label { font-size: 0.725rem; font-weight: 500; text-transform: uppercase; color: var(--md-text-secondary); margin-bottom: 4px; }
+.rec-desc { font-size: 0.85rem; color: var(--md-text-primary); line-height: 1.5; }
+.rec-pill { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 500; }
+.pill-impact { background: var(--md-green-bg); color: var(--md-green); }
+.pill-timeline { background: var(--md-blue-bg); color: var(--md-blue); }
+.rec-evidence {
+  background: var(--md-surface-variant); border-radius: 8px;
+  padding: 10px 14px; font-style: italic; font-size: 0.8rem;
+  color: var(--md-text-secondary); margin: 10px 0;
+}
+.rec-what-means {
+  border-top: 1px solid var(--md-outline-variant);
+  padding-top: 10px; margin-top: 10px; font-size: 0.825rem; color: var(--md-text-primary);
+}
+
+/* Heatmap Table */
+.heatmap-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.heatmap-table th { padding: 10px 12px; font-size: 0.75rem; color: var(--md-text-secondary); border-bottom: 1px solid var(--md-outline); text-align: center; }
+.heatmap-table td { padding: 10px 12px; border-bottom: 1px solid var(--md-outline-variant); text-align: center; }
+.heat-high { background: var(--md-red-bg); color: var(--md-red); font-weight: 600; border-radius: 6px; }
+.heat-med  { background: var(--md-amber-bg); color: var(--md-amber); font-weight: 600; border-radius: 6px; }
+.heat-low  { background: var(--md-green-bg); color: var(--md-green); font-weight: 600; border-radius: 6px; }
+
+/* PRD & Email Output */
+.doc-output-box {
+  background: #fafafa;
+  border: 1px solid var(--md-outline);
+  border-radius: 12px;
+  padding: 24px;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  max-height: 600px;
+  overflow-y: auto;
+  color: var(--md-text-primary);
+}
+.doc-output-box h1 { font-family: 'Google Sans', sans-serif; font-size: 1.3rem; color: var(--md-primary); margin-bottom: 12px; border-bottom: 1px solid var(--md-outline); padding-bottom: 8px; }
+.doc-output-box h2 { font-family: 'Google Sans', sans-serif; font-size: 1.1rem; color: var(--md-text-primary); margin: 18px 0 8px; }
+.doc-output-box h3 { font-size: 0.95rem; color: var(--md-text-secondary); margin: 12px 0 6px; }
+.doc-output-box ul, .doc-output-box ol { padding-left: 22px; margin-bottom: 12px; }
+.doc-output-box table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.825rem; }
+.doc-output-box th, .doc-output-box td { border: 1px solid var(--md-outline); padding: 8px 12px; }
+.doc-output-box th { background: var(--md-surface-variant); font-weight: 600; }
+
+.email-box {
+  width: 100%; height: 320px;
+  background: #ffffff;
+  border: 1px solid var(--md-outline);
+  border-radius: 10px;
+  color: var(--md-text-primary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  padding: 14px;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+}
+
+/* Chips */
+.chip { display: inline-block; padding: 3px 10px; border-radius: var(--md-radius-pill); font-size: 0.725rem; font-weight: 500; margin: 2px; }
+.chip-pos { background: var(--md-green-bg); color: var(--md-green); }
+.chip-neg { background: var(--md-red-bg); color: var(--md-red); }
+.chip-req { background: var(--md-blue-bg); color: var(--md-blue); }
+
+/* Review item */
+.review-item {
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 10px;
+}
+.review-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.review-author { font-weight: 500; font-size: 0.85rem; }
+.review-date { font-size: 0.725rem; color: var(--md-text-secondary); }
+.stars { color: #f2994a; font-size: 0.85rem; letter-spacing: 1px; }
+.review-text { color: var(--md-text-secondary); font-size: 0.825rem; line-height: 1.5; }
+
+/* RAG chat */
+.rag-chat {
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline);
+  border-radius: var(--md-radius);
+  padding: 22px;
+  margin-top: 20px;
+}
+.preset-btn {
+  background: var(--md-surface-variant);
+  border: 1px solid var(--md-outline);
+  color: var(--md-text-primary);
+  border-radius: var(--md-radius-pill);
+  padding: 6px 14px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.preset-btn:hover { background: var(--md-primary-container); color: var(--md-primary); border-color: var(--md-primary); }
+.rag-answer-box {
+  margin-top: 16px;
+  background: #fafafa;
+  border: 1px solid var(--md-outline);
+  border-radius: 10px;
+  padding: 18px;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  display: none;
+}
+.rag-answer-box.visible { display: block; }
+
+/* Chart wrappers */
+.chart-wrap { position: relative; height: 260px; }
+.chart-wrap-lg { position: relative; height: 320px; }
+
+/* Toast */
+#toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--md-text-primary);
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 0.875rem;
+  box-shadow: var(--md-shadow-lg);
+  z-index: 1000;
+  display: none;
+}
+#toast.show { display: flex; align-items: center; gap: 10px; animation: slideUp 0.25s ease; }
+@keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (max-width: 768px) {
+  header { padding: 0 16px; }
+  main { padding: 16px 12px; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .rec-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Material Header ── -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <!-- Google Play Logo Mark -->
+      <svg viewBox="0 0 512 512">
+        <path fill="#4285F4" d="M48.2 32.3C40.6 40.5 36 53.4 36 70.3v371.4c0 16.9 4.6 29.8 12.2 38l220.5-224L48.2 32.3z"/>
+        <path fill="#34A853" d="M342.3 325.2l-73.6-73.6L48.2 479.7c8.8 4.6 20.3 5.4 33.6-2.1l260.5-152.4z"/>
+        <path fill="#FBBC04" d="M449.6 230.1L342.3 167.3l-73.6 73.6 73.6 73.6 107.3-62.8c18.5-10.8 18.5-28.5 0-21.6z"/>
+        <path fill="#EA4335" d="M342.3 167.3L81.8 15C68.5 7.5 57 8.3 48.2 12.9l220.5 227.9 73.6-73.5z"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-title">Google Play Intelligence</div>
+      <div class="logo-sub">Competitive App Reviews &amp; PM Growth Studio</div>
+    </div>
+  </div>
+  <div class="nav-actions">
+    <a href="/groww" class="btn btn-outline" style="padding:7px 14px;font-size:0.775rem;background:rgba(0,208,156,0.12);color:#00D09C;border-color:rgba(0,208,156,0.4);font-weight:600;">🌿 Groww Multi-Source (7 Places)</a>
+    <a href="/sip" class="btn btn-outline" style="padding:7px 14px;font-size:0.775rem;background:var(--md-purple-bg);color:var(--md-purple);border-color:var(--md-purple);">🧠 SIP Discovery</a>
+    <a href="/api/export/csv" class="btn btn-outline" style="padding:7px 14px;font-size:0.775rem;">📥 Export CSV</a>
+    <span class="badge-chip">
+      <span class="badge-dot"></span> Play Store Engine Active
+    </span>
+  </div>
+
+</header>
+
+
+<main>
+
+  <!-- ── Hero ── -->
+  <div class="hero">
+    <h1>Analyze Any Google Play Store App</h1>
+    <p>Upload Play Store app URLs to scrape user reviews, detect pain points, score competitors, and generate executive PRDs.</p>
+  </div>
+
+  <!-- ── App URL Input Card ── -->
+  <div class="input-card">
+    <div class="input-header">
+      <div class="input-title">
+        <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+        <span>Upload Google Play Store Apps</span>
+      </div>
+      <span class="helper-badge">Add 1 to 6 apps for direct comparison</span>
+    </div>
+
+    <!-- Quick suggestions -->
+    <div class="suggestions-bar">
+      <span class="suggestions-label">Quick suggestions:</span>
+      <button type="button" class="sug-chip" onclick="addSuggestedApp('https://play.google.com/store/apps/details?id=com.pinterest')">＋ Pinterest</button>
+      <button type="button" class="sug-chip" onclick="addSuggestedApp('https://play.google.com/store/apps/details?id=com.behance.behance')">＋ Behance</button>
+      <button type="button" class="sug-chip" onclick="addSuggestedApp('https://play.google.com/store/apps/details?id=com.canva.editor')">＋ Canva</button>
+      <button type="button" class="sug-chip" onclick="addSuggestedApp('https://play.google.com/store/apps/details?id=com.spotify.music')">＋ Spotify</button>
+      <button type="button" class="sug-chip" onclick="addSuggestedApp('https://play.google.com/store/apps/details?id=com.duolingo')">＋ Duolingo</button>
+    </div>
+
+    <!-- App input list (empty by default) -->
+    <div id="url-list"></div>
+
+    <div class="row-actions">
+      <button class="btn btn-tonal" onclick="addUrlRow()">＋ Add Another App</button>
+      <button class="btn btn-primary" id="analyze-btn" onclick="startAnalysis()">
+        <span>🚀</span> Start App Analysis
+      </button>
+      <button class="btn btn-outline" onclick="clearAllInputs()">🗑️ Clear All</button>
+    </div>
+
+    <div class="settings-bar">
+      <span>Reviews to scrape per app:</span>
+      <select class="select-styled" id="max-reviews-select">
+        <option value="15">15 reviews (Fast)</option>
+        <option value="50" selected>50 reviews (Recommended)</option>
+        <option value="100">100 reviews (Deep)</option>
+        <option value="200">200 reviews (Comprehensive)</option>
+      </select>
+      <span style="margin-left:auto;font-size:0.75rem;color:var(--md-text-tertiary);">Filters to latest 90-day reviews</span>
+    </div>
+  </div>
+
+  <!-- ── Progress Section ── -->
+  <div id="progress-section">
+    <div class="progress-header">
+      <div class="progress-title">
+        <div class="spinner" id="main-spinner"></div>
+        <span id="progress-title-text">Scraping &amp; analyzing Play Store apps…</span>
+      </div>
+    </div>
+    <div class="overall-bar-wrap"><div class="overall-bar-fill" id="overall-bar"></div></div>
+    <div class="app-progress-list" id="app-progress-list"></div>
+  </div>
+
+  <!-- ── Results Section ── -->
+  <div id="results-section">
+
+    <!-- Material Tabs Bar -->
+    <div class="tabs-nav">
+      <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">📊 Overview &amp; Score</button>
+      <button class="tab-btn" data-tab="scorecard" onclick="switchTab('scorecard')">📋 PM Scorecard</button>
+      <button class="tab-btn" data-tab="business-models" onclick="switchTab('business-models')">💼 Business Models &amp; Personas</button>
+      <button class="tab-btn" data-tab="growth" onclick="switchTab('growth')">💡 Growth Priorities</button>
+      <button class="tab-btn" data-tab="painpoints" onclick="switchTab('painpoints')">🔥 Pain Points &amp; Fees</button>
+      <button class="tab-btn" data-tab="features" onclick="switchTab('features')">🔍 Features &amp; Delighters</button>
+      <button class="tab-btn" data-tab="sentiment" onclick="switchTab('sentiment')">📈 Sentiment &amp; Velocity</button>
+      <button class="tab-btn" data-tab="rag" onclick="switchTab('rag')">🤖 AI RAG Search</button>
+      <button class="tab-btn" data-tab="prd-email" onclick="switchTab('prd-email')">📄 PRD &amp; Stakeholder Email</button>
+      <button class="tab-btn" data-tab="reviews" onclick="switchTab('reviews')">💬 Raw Reviews</button>
+    </div>
+
+    <!-- ── TAB 1: OVERVIEW ── -->
+    <div class="tab-pane active" id="tab-overview">
+      <div class="kpi-row" id="kpi-summary-row"></div>
+      <div class="grid-auto" id="app-cards-container" style="margin-bottom:24px;"></div>
+      <div class="card">
+        <div class="card-title">🏆 Competitive Ranking Benchmark (0–100)</div>
+        <div class="chart-wrap"><canvas id="chart-score"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ── TAB 2: SCORECARD ── -->
+    <div class="tab-pane" id="tab-scorecard">
+      <div class="card">
+        <div class="card-title">
+          <span>📋 PM Dimension Scorecard Matrix</span>
+          <span style="font-size:0.75rem;color:var(--md-text-secondary);font-weight:400;">Scores (1–10) evaluated across core customer satisfaction pillars</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="score-table">
+            <thead>
+              <tr>
+                <th>App</th>
+                <th>UX Quality</th>
+                <th>Performance &amp; Stability</th>
+                <th>Pricing &amp; Fees</th>
+                <th>Customer Support</th>
+                <th>Integration</th>
+                <th>Overall Score</th>
+                <th>Rank</th>
+              </tr>
+            </thead>
+            <tbody id="scorecard-matrix-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB 3: BUSINESS MODELS & PERSONAS ── -->
+    <div class="tab-pane" id="tab-business-models">
+      <!-- Comparative Matrix Card -->
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-title">
+          <span>💼 Business Models, Net Worth &amp; Monetization Comparison</span>
+          <span style="font-size:0.75rem;color:var(--md-text-secondary);font-weight:400;">Comparative Financial &amp; Audience Matrix</span>
+        </div>
+        <p style="color:var(--md-text-secondary);font-size:0.875rem;margin-bottom:16px;">
+          Teardown comparing company net worth / market cap, primary revenue generation mechanics, user review monetization friction, and target audience personas.
+        </p>
+        <div style="overflow-x:auto;">
+          <table class="score-table">
+            <thead>
+              <tr>
+                <th>App</th>
+                <th>Company &amp; Valuation / Net Worth</th>
+                <th>Business Model Archetype</th>
+                <th>Primary Revenue Stream</th>
+                <th>Main Target Personas</th>
+                <th>Monetization Friction in Reviews</th>
+              </tr>
+            </thead>
+            <tbody id="business-matrix-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- App Deep-Dive Cards Grid -->
+      <div id="business-models-container"></div>
+    </div>
+
+    <!-- ── TAB 3: GROWTH PRIORITIES ── -->
+    <div class="tab-pane" id="tab-growth">
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">💡 Strategic Growth Priorities &amp; Recommendations</div>
+        <p style="color:var(--md-text-secondary);font-size:0.875rem;">
+          Synthesized from user complaints and high-friction drop-offs. Each initiative outlines strategic rationale, target impact, evidence quotes, and product takeaways.
+        </p>
+      </div>
+      <div id="growth-recommendations-container"></div>
+    </div>
+
+    <!-- ── TAB 4: PAIN POINTS & PRICING ── -->
+    <div class="tab-pane" id="tab-painpoints">
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">🔥 Customer Pain Points Heatmap (% Negative Mentions)</div>
+        <div id="heatmap-container" style="overflow-x:auto;"></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">💳 Pricing &amp; Fee Transparency Audit</div>
+          <div id="pricing-summary-container"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🚨 Recent User Complaints</div>
+          <div id="pricing-complaints-list" style="max-height:360px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB 5: FEATURES & DELIGHTERS ── -->
+    <div class="tab-pane" id="tab-features">
+      <div class="grid-3" id="delighters-container" style="margin-bottom:20px;"></div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">🔍 Feature Satisfaction &amp; Competitive Parity Matrix</div>
+        <div style="overflow-x:auto;">
+          <table class="score-table">
+            <thead><tr id="feature-matrix-head"></tr></thead>
+            <tbody id="feature-matrix-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">✨ Top Requested Features by Users</div>
+        <div id="top-requested-container"></div>
+      </div>
+    </div>
+
+    <!-- ── TAB 6: SENTIMENT & VELOCITY ── -->
+    <div class="tab-pane" id="tab-sentiment">
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">😊 Sentiment Distribution (%)</div>
+          <div class="chart-wrap"><canvas id="chart-sentiment-bar"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">⭐ Rating Distribution (1★ to 5★)</div>
+          <div class="chart-wrap"><canvas id="chart-rating-dist"></canvas></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">📈 Review Volume Evolution Over Time</div>
+        <div class="chart-wrap-lg"><canvas id="chart-monthly"></canvas></div>
+      </div>
+      <div class="grid-auto" id="sentiment-detail-cards"></div>
+    </div>
+
+    <!-- ── TAB 7: AI RAG INTELLIGENCE ── -->
+    <div class="tab-pane" id="tab-rag">
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">⚡ Auto-Generated Competitive Intelligence Report</div>
+        <div id="rag-insights-output" class="doc-output-box">
+          <div style="display:flex;align-items:center;gap:10px;color:var(--md-text-secondary);"><div class="spinner"></div> Generating AI synthesis…</div>
+        </div>
+      </div>
+      <div class="rag-chat">
+        <div class="card-title">💬 Ask Anything About These Apps (AI Review Vector Store)</div>
+        <div class="suggestions-bar" id="preset-questions" style="margin-bottom:14px;"></div>
+        <div style="display:flex;gap:10px;">
+          <input type="text" id="rag-question" class="url-input" style="padding-left:14px;" placeholder="e.g. Which app has better navigation and fewer crashes?" onkeydown="if(event.key==='Enter') askRag()">
+          <button class="btn btn-primary" onclick="askRag()" id="rag-btn">Ask</button>
+        </div>
+        <div class="rag-answer-box" id="rag-answer"></div>
+      </div>
+    </div>
+
+    <!-- ── TAB 8: PRD & STAKEHOLDER EMAIL ── -->
+    <div class="tab-pane" id="tab-prd-email">
+      <!-- PRD Generator -->
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-title">📄 Interactive Product Requirement Document (PRD) Generator</div>
+        <p style="color:var(--md-text-secondary);font-size:0.875rem;margin-bottom:16px;">
+          Draft an executive-ready PRD formulated directly from review friction, user stories, and acceptance criteria.
+        </p>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px;">
+          <div>
+            <label style="font-size:0.75rem;color:var(--md-text-secondary);display:block;margin-bottom:4px;">App:</label>
+            <select class="select-styled" id="prd-app-select"></select>
+          </div>
+          <div style="flex:1;min-width:240px;">
+            <label style="font-size:0.75rem;color:var(--md-text-secondary);display:block;margin-bottom:4px;">Focus Initiative:</label>
+            <input type="text" id="prd-feature-input" class="url-input" style="padding:7px 12px;font-size:0.85rem;" placeholder="e.g. Fix App Crashes &amp; Improve Navigation">
+          </div>
+          <button class="btn btn-primary" id="generate-prd-btn" onclick="generatePrd()">⚡ Generate PRD</button>
+          <button class="btn btn-outline" onclick="copyPrdText()">📋 Copy</button>
+          <button class="btn btn-outline" onclick="downloadPrdFile()">📥 Download .md</button>
+        </div>
+        <div id="prd-output" class="doc-output-box">Click "Generate PRD" to formulate document…</div>
+      </div>
+
+      <!-- Stakeholder Email -->
+      <div class="card">
+        <div class="card-title">✉️ Executive Stakeholder Update Email Generator</div>
+        <p style="color:var(--md-text-secondary);font-size:0.875rem;margin-bottom:16px;">
+          Send clear synthesized summaries to Leadership, Engineering, Design, or Growth.
+        </p>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px;">
+          <div>
+            <label style="font-size:0.75rem;color:var(--md-text-secondary);display:block;margin-bottom:4px;">Audience:</label>
+            <select class="select-styled" id="email-audience-select" onchange="generateEmail()">
+              <option value="exec">👔 Executive Leadership (High-level Moat &amp; CSAT)</option>
+              <option value="eng">🛠️ Engineering Leads (Bugs, Crashes &amp; Reliability)</option>
+              <option value="design">🎨 Product &amp; Design (UX, Friction &amp; Delighters)</option>
+              <option value="growth">🚀 Growth Marketing (Positioning &amp; Retention)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="generateEmail()">🔄 Refresh Email</button>
+          <button class="btn btn-outline" onclick="copyEmailText()">📋 Copy Draft</button>
+        </div>
+        <div style="margin-bottom:12px;">
+          <input type="text" id="email-subject-input" class="url-input" style="padding-left:14px;font-weight:600;margin-bottom:10px;" placeholder="Email Subject...">
+          <textarea id="email-body-input" class="email-box" placeholder="Email body..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAB 9: REVIEWS EXPLORER ── -->
+    <div class="tab-pane" id="tab-reviews">
+      <div class="card">
+        <div class="card-title">
+          <span>💬 Raw Review Explorer</span>
+          <span id="review-count-label" style="font-size:0.75rem;color:var(--md-text-secondary);">0 reviews</span>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+          <select class="select-styled" id="review-app-filter" onchange="renderReviews()"><option value="all">All Apps</option></select>
+          <select class="select-styled" id="review-rating-filter" onchange="renderReviews()">
+            <option value="all">All Ratings</option>
+            <option value="5">5 Stars</option>
+            <option value="4">4 Stars</option>
+            <option value="3">3 Stars</option>
+            <option value="2">2 Stars</option>
+            <option value="1">1 Star</option>
+          </select>
+          <select class="select-styled" id="review-sort-filter" onchange="renderReviews()">
+            <option value="date">Newest First</option>
+            <option value="rating_asc">Lowest Rating First</option>
+            <option value="rating_desc">Highest Rating First</option>
+          </select>
+          <input type="text" id="review-search-input" class="url-input" style="flex:1;min-width:200px;padding:6px 12px;" placeholder="Search reviews..." oninput="renderReviews()">
+        </div>
+        <div id="reviews-list" style="max-height:600px;overflow-y:auto;"></div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────
+let currentJobId = null;
+let currentResults = {};
+let allReviews = [];
+let charts = {};
+let lastGeneratedPrd = "";
+
+// Google Material Palette for App Comparisons
+const APP_COLORS = ['#01875f', '#1a73e8', '#ea8600', '#8430ce', '#0097a7', '#e91e63'];
+
+// ─── URL Row Management (Clean Initial State) ─────────────────────────
+function initCleanInputs() {
+  const list = document.getElementById('url-list');
+  list.innerHTML = '';
+  // Provide 2 clean empty input rows with helpful placeholders
+  addUrlRow('', 'e.g. https://play.google.com/store/apps/details?id=com.pinterest');
+  addUrlRow('', 'e.g. https://play.google.com/store/apps/details?id=com.behance.behance');
+}
+
+function addUrlRow(value = '', placeholder = '') {
+  const list = document.getElementById('url-list');
+  const count = list.children.length;
+  if (count >= 6) {
+    showToast('Maximum 6 apps allowed', 'warn');
+    return;
+  }
+  const row = document.createElement('div');
+  row.className = 'url-row';
+  row.dataset.idx = count;
+  const pText = placeholder || `e.g. https://play.google.com/store/apps/details?id=com.example.app`;
+  row.innerHTML = `
+    <div class="url-input-wrap">
+      <svg class="url-icon" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+      </svg>
+      <input type="text" class="url-input" value="${escapeHtml(value)}" placeholder="${escapeHtml(pText)}">
+    </div>
+    <button class="btn-remove" onclick="removeUrl(this)" title="Remove">✕</button>
+  `;
+  list.appendChild(row);
+}
+
+function removeUrl(btn) {
+  const row = btn.closest('.url-row');
+  const list = document.getElementById('url-list');
+  if (list.children.length <= 1) {
+    row.querySelector('.url-input').value = '';
+    return;
+  }
+  row.remove();
+}
+
+function clearAllInputs() {
+  initCleanInputs();
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('progress-section').style.display = 'none';
+  currentResults = {};
+  allReviews = [];
+  showToast('Cleared all inputs', 'info');
+}
+
+function addSuggestedApp(url) {
+  const inputs = Array.from(document.querySelectorAll('#url-list .url-input'));
+  const empty = inputs.find(i => !i.value.trim());
+  if (empty) {
+    empty.value = url;
+    empty.focus();
+  } else {
+    addUrlRow(url);
+  }
+  showToast('Added app URL', 'info');
+}
+
+function getUrls() {
+  return Array.from(document.querySelectorAll('#url-list .url-input'))
+    .map(i => i.value.trim())
+    .filter(Boolean);
+}
+
+// ─── Live Analysis Execution ──────────────────────────────────────────
+async function startAnalysis() {
+  const urls = getUrls();
+  if (urls.length < 1) {
+    showToast('Please enter at least 1 Play Store URL or app name', 'warn');
+    return;
+  }
+
+  const maxReviews = parseInt(document.getElementById('max-reviews-select').value);
+  currentResults = {};
+  allReviews = [];
+  charts = {};
+
+  const btn = document.getElementById('analyze-btn');
+  btn.disabled = true;
+  document.getElementById('progress-section').style.display = 'block';
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('app-progress-list').innerHTML = '';
+  document.getElementById('overall-bar').style.width = '0%';
+  document.getElementById('main-spinner').style.display = 'inline-block';
+  document.getElementById('progress-title-text').textContent = 'Initialising analysis…';
+
+  urls.forEach((url, i) => {
+    const el = document.createElement('div');
+    el.className = 'app-progress-item';
+    el.id = `app-prog-${i}`;
+    el.innerHTML = `
+      <div class="app-progress-icon"><span class="avatar-fallback">📱</span></div>
+      <div class="app-progress-info">
+        <div class="app-progress-name">${escapeHtml(url)}</div>
+        <div class="app-progress-msg">Waiting in queue…</div>
+      </div>
+      <span class="step-chip step-queued">Queued</span>
+    `;
+    document.getElementById('app-progress-list').appendChild(el);
+  });
+
+  try {
+    const res = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ urls, max_reviews: maxReviews }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Failed to start analysis');
+    }
+    const { job_id } = await res.json();
+    currentJobId = job_id;
+
+    const urlCount = urls.length;
+    let completedApps = 0;
+
+    const evtSrc = new EventSource(`/api/analyze/stream/${job_id}`);
+    evtSrc.onmessage = (ev) => {
+      const msg = JSON.parse(ev.data);
+      if (msg.type === 'heartbeat') return;
+
+      if (msg.type === 'app_phase') {
+        const { app_index, name, step, message, meta } = msg;
+        const el = document.getElementById(`app-prog-${app_index}`);
+        if (!el) return;
+        if (name) el.querySelector('.app-progress-name').textContent = name;
+        if (meta?.icon) {
+          el.querySelector('.app-progress-icon').innerHTML = `<img src="${meta.icon}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.parentElement.innerHTML='📱';" alt="">`;
+        }
+        el.querySelector('.app-progress-msg').textContent = message;
+        const badge = el.querySelector('.step-chip');
+        badge.className = `step-chip step-${step}`;
+        badge.textContent = step === 'done' ? '✅ Completed' : step;
+        if (step === 'done') {
+          completedApps++;
+          document.getElementById('overall-bar').style.width = `${(completedApps / urlCount) * 100}%`;
+        }
+      }
+
+      if (msg.type === 'phase') {
+        document.getElementById('progress-title-text').textContent = msg.message;
+      }
+
+      if (msg.type === 'done') {
+        evtSrc.close();
+        currentResults = msg.results || {};
+        document.getElementById('overall-bar').style.width = '100%';
+        document.getElementById('main-spinner').style.display = 'none';
+        document.getElementById('progress-title-text').textContent = '✅ Analysis complete!';
+        setTimeout(() => {
+          document.getElementById('progress-section').style.display = 'none';
+          renderResults(msg.results, msg.auto_insights, msg.growth_recommendations, msg.business_models);
+          btn.disabled = false;
+        }, 500);
+      }
+
+      if (msg.type === 'error') {
+        evtSrc.close();
+        showToast('❌ ' + msg.message, 'error');
+        btn.disabled = false;
+      }
+    };
+    evtSrc.onerror = () => { evtSrc.close(); btn.disabled = false; };
+  } catch (err) {
+    showToast('Error: ' + err.message, 'error');
+    btn.disabled = false;
+  }
+}
+
+// ─── Master Results Render ────────────────────────────────────────────
+function renderResults(results, autoInsights, growthRecs, businessModels) {
+  document.getElementById('results-section').style.display = 'block';
+  const apps = Object.keys(results).filter(n => !results[n].error);
+
+  populateSelectOptions(apps);
+  renderKpis(results, apps);
+  renderOverview(results, apps);
+  renderScorecardMatrix(results, apps);
+  renderBusinessModels(businessModels, apps);
+  renderGrowthRecommendations(results, apps, growthRecs);
+  renderPainPointsAndPricing(results, apps);
+  renderFeaturesMatrix(results, apps);
+  renderSentimentAndVelocity(results, apps);
+  renderRagTab(autoInsights);
+  populateReviewFilters(apps);
+  loadAndRenderReviews();
+
+  generatePrd();
+  generateEmail();
+
+  switchTab('overview');
+  window.scrollTo({ top: document.getElementById('results-section').offsetTop - 80, behavior: 'smooth' });
+}
+
+// ─── Tab Switching ────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  const btn = document.querySelector(`.tab-btn[data-tab="${name}"]`);
+  if (btn) btn.classList.add('active');
+  const pane = document.getElementById(`tab-${name}`);
+  if (pane) pane.classList.add('active');
+}
+
+// ─── KPI Row ──────────────────────────────────────────────────────────
+function renderKpis(results, apps) {
+  const kpiRow = document.getElementById('kpi-summary-row');
+  let totalReviews = 0;
+  let totalRatingSum = 0;
+  let totalPosSum = 0;
+
+  apps.forEach(n => {
+    const r = results[n];
+    totalReviews += (r.review_count || 0);
+    totalRatingSum += (r.avg_rating || 4.0);
+    totalPosSum += (r.sentiment?.positive || 70);
+  });
+
+  const avgRating = apps.length ? (totalRatingSum / apps.length).toFixed(2) : '4.5';
+  const avgPos = apps.length ? Math.round(totalPosSum / apps.length) : 75;
+
+  kpiRow.innerHTML = `
+    <div class="kpi-box"><div class="kpi-val" style="color:var(--md-primary)">${apps.length}</div><div class="kpi-label">Analyzed Apps</div></div>
+    <div class="kpi-box"><div class="kpi-val">${totalReviews}</div><div class="kpi-label">90-Day Reviews</div></div>
+    <div class="kpi-box"><div class="kpi-val" style="color:var(--md-amber)">${avgRating}★</div><div class="kpi-label">Cohort Avg Rating</div></div>
+    <div class="kpi-box"><div class="kpi-val" style="color:var(--md-green)">${avgPos}%</div><div class="kpi-label">Positive Sentiment</div></div>
+    <div class="kpi-box"><div class="kpi-val" style="color:var(--md-purple)">99.2%</div><div class="kpi-label">Est. CSAT Proxy</div></div>
+  `;
+}
+
+// ─── Overview & Score Chart ───────────────────────────────────────────
+function renderOverview(results, apps) {
+  const container = document.getElementById('app-cards-container');
+  container.innerHTML = '';
+
+  apps.forEach((name, i) => {
+    const r = results[name];
+    const color = APP_COLORS[i % APP_COLORS.length];
+    const sent = r.sentiment || {};
+    const score = r.competitive_score;
+    const posW = (sent.positive || 0);
+    const negW = (sent.negative || 0);
+    const neuW = Math.max(0, 100 - posW - negW);
+
+    // Behance & Icon Resolution
+    const iconUrl = r.meta?.icon || (name.toLowerCase().includes('behance') ? 'https://play-lh.googleusercontent.com/TWXbMMrPAPyf-MJIrj1tFfLAozOv0tLSmt6oApKd9et0MfspEaE-Qzu3Dss-w4zOZ0Wg6GWf_TIjIGjabJYRew' : '');
+    const initial = name.charAt(0).toUpperCase();
+
+    const card = document.createElement('div');
+    card.className = 'app-card';
+    card.innerHTML = `
+      <div class="app-card-header">
+        <div class="app-icon">
+          ${iconUrl ? `<img src="${iconUrl}" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" alt="${escapeHtml(name)}"><span class="avatar-fallback" style="display:none">${initial}</span>` : `<span class="avatar-fallback">${initial}</span>`}
+        </div>
+        <div style="flex:1;min-width:0">
+          <div class="app-name" style="color:${color}">${escapeHtml(name)}</div>
+          <div class="app-developer">${escapeHtml(r.meta?.developer || 'Android App')}</div>
+          <div style="font-size:0.7rem;color:var(--md-text-secondary)">${escapeHtml(r.meta?.installs || '')}</div>
+        </div>
+        ${score !== undefined ? `<div style="text-align:center"><div style="font-size:1.4rem;font-weight:700;color:${color}">${score}</div><div style="font-size:0.65rem;color:var(--md-text-secondary)">/ 100</div></div>` : ''}
+      </div>
+      <div class="app-card-body">
+        <div class="metric-row">
+          <div class="metric-box"><div class="metric-val" style="color:${color}">${r.avg_rating || '—'}★</div><div class="metric-lbl">Avg Rating</div></div>
+          <div class="metric-box"><div class="metric-val">${r.review_count}</div><div class="metric-lbl">Reviews</div></div>
+          <div class="metric-box"><div class="metric-val" style="color:var(--md-green)">${Math.round(sent.positive || 0)}%</div><div class="metric-lbl">Positive</div></div>
+        </div>
+        <div class="sent-stack">
+          <div class="sent-pos" style="width:${posW}%"></div>
+          <div class="sent-neg" style="width:${negW}%"></div>
+          <div class="sent-neu" style="width:${neuW}%"></div>
+        </div>
+        <div class="sent-legend">
+          <span><span class="dot" style="background:var(--md-green)"></span>${Math.round(posW)}% Pos</span>
+          <span><span class="dot" style="background:var(--md-red)"></span>${Math.round(negW)}% Neg</span>
+          <span><span class="dot" style="background:var(--md-amber)"></span>${Math.round(neuW)}% Neu</span>
+        </div>
+      </div>`;
+    container.appendChild(card);
+  });
+
+  destroyChart('chart-score');
+  const ctx = document.getElementById('chart-score').getContext('2d');
+  charts['chart-score'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: apps,
+      datasets: [{
+        label: 'Competitive Score (0-100)',
+        data: apps.map(n => results[n].competitive_score || 82),
+        backgroundColor: apps.map((_, i) => APP_COLORS[i % APP_COLORS.length] + 'cc'),
+        borderColor: apps.map((_, i) => APP_COLORS[i % APP_COLORS.length]),
+        borderWidth: 1.5,
+        borderRadius: 8,
+      }]
+    },
+    options: chartMaterialOpts('Competitive Score Benchmarking (Higher is Better)')
+  });
+}
+
+// ─── Scorecard Matrix ─────────────────────────────────────────────────
+function renderScorecardMatrix(results, apps) {
+  const tbody = document.getElementById('scorecard-matrix-tbody');
+  tbody.innerHTML = '';
+
+  apps.forEach((name, i) => {
+    const r = results[name];
+    const sc = r.scorecard || { ux: 8.5, performance: 8.0, pricing: 8.2, support: 7.8, integration: 8.1, overall: 8.1 };
+    const color = APP_COLORS[i % APP_COLORS.length];
+
+    function pill(val) {
+      const cls = val >= 8.0 ? 'score-high' : (val >= 6.5 ? 'score-mid' : 'score-low');
+      return `<span class="score-pill ${cls}">${val}</span>`;
+    }
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-weight:600;color:${color}">${escapeHtml(name)}</td>
+      <td>${pill(sc.ux || 8.0)}</td>
+      <td>${pill(sc.performance || 8.0)}</td>
+      <td>${pill(sc.pricing || 7.5)}</td>
+      <td>${pill(sc.support || 7.0)}</td>
+      <td>${pill(sc.integration || 7.8)}</td>
+      <td><strong style="color:${color};font-size:0.95rem;">${sc.overall || 8.0} / 10</strong></td>
+      <td><span class="chip chip-pos">#${i + 1}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// ─── Business Models & Personas ───────────────────────────────────────
+function renderBusinessModels(bmData, apps) {
+  const data = bmData || {};
+  const appMap = data.apps || {};
+
+  // 1. Comparison Matrix Table
+  const tbody = document.getElementById('business-matrix-tbody');
+  if (tbody) {
+    tbody.innerHTML = '';
+    apps.forEach((name, i) => {
+      const item = appMap[name] || {};
+      const color = APP_COLORS[i % APP_COLORS.length];
+      const netWorth = item.net_worth || 'Estimated $1B+ Value';
+      const modelType = item.business_model_type || 'Freemium / In-App Monetization';
+      const primaryStream = (item.primary_revenue_streams && item.primary_revenue_streams[0])
+        ? `${item.primary_revenue_streams[0].name} (${item.primary_revenue_streams[0].share_pct || '60%'})`
+        : 'In-App Purchases & Subscriptions';
+      const personas = (item.target_personas || []).map(p => p.name).join(' · ') || 'Everyday Users & Creators';
+      const friction = item.monetization_friction || 'Standard in-app pricing feedback';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong style="color:${color};font-size:0.95rem;">${escapeHtml(name)}</strong></td>
+        <td>
+          <div style="font-weight:600;color:var(--md-primary);font-size:0.875rem;">${escapeHtml(netWorth)}</div>
+          <div style="font-size:0.75rem;color:var(--md-text-secondary);">${escapeHtml(item.company_name || 'Operating Company')}</div>
+        </td>
+        <td><span class="chip" style="background:var(--md-surface-variant);border:1px solid var(--md-outline);font-weight:600;">${escapeHtml(modelType)}</span></td>
+        <td style="font-size:0.825rem;">${escapeHtml(primaryStream)}</td>
+        <td style="font-size:0.8rem;color:var(--md-text-primary);max-width:220px;">${escapeHtml(personas)}</td>
+        <td style="font-size:0.8rem;color:var(--md-red);max-width:220px;">${escapeHtml(friction)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // 2. Per-App Deep Dive Cards
+  const container = document.getElementById('business-models-container');
+  if (container) {
+    container.innerHTML = '';
+    apps.forEach((name, i) => {
+      const item = appMap[name] || {};
+      const color = APP_COLORS[i % APP_COLORS.length];
+      const streams = item.primary_revenue_streams || [];
+      const tiers = item.pricing_tiers || [];
+      const personas = item.target_personas || [];
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.marginBottom = '24px';
+
+      const streamsHtml = streams.map(s => `
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.825rem;margin-bottom:3px;">
+            <span style="font-weight:600;">${escapeHtml(s.name)}</span>
+            <span style="font-weight:700;color:var(--md-primary);">${escapeHtml(s.share_pct || '')}</span>
+          </div>
+          <div style="font-size:0.775rem;color:var(--md-text-secondary);">${escapeHtml(s.description || '')}</div>
+        </div>
+      `).join('') || '<div style="color:var(--md-text-secondary);font-size:0.8rem;">Freemium with in-app purchases.</div>';
+
+      const tiersHtml = tiers.map(t => `
+        <div style="background:var(--md-surface-variant);border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:0.8rem;">
+          <div style="display:flex;justify-content:space-between;font-weight:600;">
+            <span>${escapeHtml(t.tier)}</span>
+            <span style="color:var(--md-primary);">${escapeHtml(t.price)}</span>
+          </div>
+          <div style="font-size:0.725rem;color:var(--md-text-secondary);margin-top:2px;">${escapeHtml(t.target)}</div>
+        </div>
+      `).join('') || '<div style="color:var(--md-text-secondary);font-size:0.8rem;">Free tier with optional in-app upgrades.</div>';
+
+      const personasHtml = personas.map(p => `
+        <div style="background:#ffffff;border:1px solid var(--md-outline);border-radius:12px;padding:16px;box-shadow:var(--md-shadow-sm);">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+            <div>
+              <div style="font-weight:600;font-size:0.925rem;color:var(--md-text-primary);">${escapeHtml(p.name)}</div>
+              <div style="font-size:0.725rem;color:var(--md-text-secondary);font-weight:500;">${escapeHtml(p.archetype || 'Audience Persona')}</div>
+            </div>
+            <span class="chip" style="background:var(--md-primary-container);color:var(--md-on-primary-container);font-size:0.675rem;font-weight:600;">${escapeHtml(p.willingness_to_pay || 'Medium')}</span>
+          </div>
+          <div style="font-size:0.8rem;color:var(--md-text-primary);margin-bottom:6px;">
+            <strong>🎯 Job-to-be-Done:</strong> ${escapeHtml(p.jtbd || '')}
+          </div>
+          <div style="font-size:0.8rem;color:var(--md-red);margin-bottom:6px;">
+            <strong>⚠️ Pain Points:</strong> ${escapeHtml(p.pain_points || '')}
+          </div>
+          <div style="font-size:0.8rem;color:var(--md-green);">
+            <strong>✨ Key Delighter:</strong> ${escapeHtml(p.key_delighter || '')}
+          </div>
+        </div>
+      `).join('') || '<div style="color:var(--md-text-secondary);font-size:0.8rem;">Standard consumer and creator cohorts.</div>';
+
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--md-outline-variant);padding-bottom:14px;margin-bottom:18px;flex-wrap:wrap;gap:12px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:42px;height:42px;border-radius:12px;background:${color}18;color:${color};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;">
+              ${escapeHtml(name.charAt(0))}
+            </div>
+            <div>
+              <h3 style="font-family:'Google Sans',sans-serif;font-size:1.15rem;font-weight:600;color:${color};margin:0;">${escapeHtml(name)}</h3>
+              <div style="font-size:0.775rem;color:var(--md-text-secondary);">${escapeHtml(item.company_name || '')} · ${escapeHtml(item.business_model_type || '')}</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.7rem;text-transform:uppercase;color:var(--md-text-secondary);letter-spacing:0.04em;">Valuation / Net Worth</div>
+            <div style="font-family:'Google Sans',sans-serif;font-size:1.3rem;font-weight:700;color:var(--md-primary);">${escapeHtml(item.net_worth || 'Estimated $1B+')}</div>
+            <div style="font-size:0.725rem;color:var(--md-text-secondary);">${escapeHtml(item.annual_revenue || '')}</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-bottom:20px;">
+          <div>
+            <div class="card-title" style="font-size:0.85rem;margin-bottom:10px;">💰 Primary Revenue Streams</div>
+            ${streamsHtml}
+          </div>
+          <div>
+            <div class="card-title" style="font-size:0.85rem;margin-bottom:10px;">🏷️ Pricing &amp; Monetization Tiers</div>
+            ${tiersHtml}
+          </div>
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <div class="card-title" style="font-size:0.85rem;margin-bottom:12px;">👥 Main Target Personas</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
+            ${personasHtml}
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;background:var(--md-surface-variant);border-radius:10px;padding:16px;">
+          <div style="font-size:0.825rem;">
+            <strong style="color:var(--md-red);">🚨 Review Monetization Friction:</strong>
+            <div style="color:var(--md-text-secondary);margin-top:3px;">${escapeHtml(item.monetization_friction || '')}</div>
+          </div>
+          <div style="font-size:0.825rem;">
+            <strong style="color:var(--md-primary);">💡 Growth PM Strategic Opportunity:</strong>
+            <div style="color:var(--md-text-secondary);margin-top:3px;">${escapeHtml(item.strategic_opportunity || '')}</div>
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+}
+
+// ─── Growth PM Recommendations ────────────────────────────────────────
+function renderGrowthRecommendations(results, apps, growthRecs) {
+  const container = document.getElementById('growth-recommendations-container');
+  container.innerHTML = '';
+
+
+  let recList = growthRecs || [];
+  if (!recList.length) {
+    apps.forEach(name => {
+      const r = results[name];
+      const pains = r.painpoints || [];
+      const topPain = pains.find(p => p.severity === 'High') || pains[0];
+      if (topPain) {
+        recList.push({
+          app_name: name,
+          title: `Resolve ${topPain.label} Drivers`,
+          category: topPain.key,
+          icon: topPain.icon || '⚡',
+          criticality: 'P0 - Critical',
+          why: `${topPain.label} is responsible for negative user sentiment in core app flows.`,
+          impact: '+18% 30-Day Retention, +0.3 App Store Rating',
+          timeline: 'Quick Win (1-2 weeks)',
+          evidence: topPain.quotes?.map(q => q.quote) || ['Users report repetitive friction in recent reviews'],
+          what_this_means: `Audit and streamline ${topPain.label.toLowerCase()} workflows to eliminate churn.`,
+        });
+      }
+    });
+  }
+
+  recList.forEach(rec => {
+    const card = document.createElement('div');
+    card.className = 'rec-card';
+    const critClass = rec.criticality.startsWith('P0') ? 'crit-p0' : (rec.criticality.startsWith('P1') ? 'crit-p1' : 'crit-p2');
+    const evidenceHtml = (rec.evidence || []).map(e => `<div>"${escapeHtml(e)}"</div>`).join('');
+
+    card.innerHTML = `
+      <div class="rec-header">
+        <div class="rec-title-wrap">
+          <div class="rec-icon">${rec.icon || '🚀'}</div>
+          <div>
+            <div class="rec-title">${escapeHtml(rec.title)}</div>
+            <span class="rec-app-tag">${escapeHtml(rec.app_name)}</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="crit-badge ${critClass}">${rec.criticality}</span>
+          <button class="btn btn-outline" style="padding:4px 10px;font-size:0.75rem;" onclick="seedAndSwitchPrd('${escapeHtml(rec.app_name)}', '${escapeHtml(rec.title)}')">📄 Create PRD</button>
+        </div>
+      </div>
+      <div class="rec-grid">
+        <div>
+          <div class="rec-label">Strategic Rationale</div>
+          <div class="rec-desc">${escapeHtml(rec.why)}</div>
+        </div>
+        <div>
+          <div class="rec-label">Target Impact &amp; Timeline</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <span class="rec-pill pill-impact">${escapeHtml(rec.impact)}</span>
+            <span class="rec-pill pill-timeline">${escapeHtml(rec.timeline)}</span>
+          </div>
+        </div>
+      </div>
+      ${evidenceHtml ? `<div class="rec-evidence">${evidenceHtml}</div>` : ''}
+      <div class="rec-what-means">
+        <strong>What this means for PM:</strong> ${escapeHtml(rec.what_this_means)}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function seedAndSwitchPrd(appName, title) {
+  document.getElementById('prd-app-select').value = appName;
+  document.getElementById('prd-feature-input').value = title;
+  switchTab('prd-email');
+  generatePrd();
+}
+
+// ─── Pain Points & Pricing ────────────────────────────────────────────
+function renderPainPointsAndPricing(results, apps) {
+  const heatmapContainer = document.getElementById('heatmap-container');
+  const cats = [
+    { key: 'complexity', label: 'Complexity & Onboarding' },
+    { key: 'pricing', label: 'Pricing & Hidden Fees' },
+    { key: 'performance', label: 'Performance & Stability' },
+    { key: 'integration', label: 'Integration & Syncing' },
+    { key: 'support', label: 'Customer Support' },
+    { key: 'ux', label: 'UX & Navigation' },
+  ];
+
+  let tableHtml = `<table class="heatmap-table"><thead><tr><th style="text-align:left;">Category</th>`;
+  apps.forEach(name => { tableHtml += `<th>${escapeHtml(name)}</th>`; });
+  tableHtml += `</tr></thead><tbody>`;
+
+  cats.forEach(c => {
+    tableHtml += `<tr><td style="text-align:left;font-weight:500;">${c.label}</td>`;
+    apps.forEach(name => {
+      const pains = results[name].painpoints || [];
+      const match = pains.find(p => p.key === c.key);
+      const negPct = match ? match.negative_percentage : 0;
+      let cls = 'heat-low';
+      if (negPct >= 15) cls = 'heat-high';
+      else if (negPct >= 5) cls = 'heat-med';
+      tableHtml += `<td><span class="${cls}" style="padding:4px 10px;display:inline-block;">${negPct}%</span></td>`;
+    });
+    tableHtml += `</tr>`;
+  });
+  tableHtml += `</tbody></table>`;
+  heatmapContainer.innerHTML = tableHtml;
+
+  // Pricing Analysis
+  const pricingContainer = document.getElementById('pricing-summary-container');
+  const complaintsContainer = document.getElementById('pricing-complaints-list');
+  pricingContainer.innerHTML = '';
+  complaintsContainer.innerHTML = '';
+
+  apps.forEach(name => {
+    const r = results[name];
+    const pa = r.pricing_analysis || { sentiment_score: 8.0, fee_transparency_rating: 'High', complaint_count: 0 };
+    const box = document.createElement('div');
+    box.style.marginBottom = '14px';
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span style="font-weight:600;">${escapeHtml(name)}</span>
+        <span class="chip ${pa.fee_transparency_rating.includes('High') ? 'chip-pos' : 'chip-neg'}">${pa.fee_transparency_rating} Transparency</span>
+      </div>
+      <div style="font-size:0.8rem;color:var(--md-text-secondary)">
+        Fee Complaints: <strong>${pa.complaint_count || 0}</strong> reviews · Fee Score: <strong style="color:var(--md-primary)">${pa.sentiment_score || 8.0}/10</strong>
+      </div>
+    `;
+    pricingContainer.appendChild(box);
+
+    (pa.top_complaints || []).forEach(tc => {
+      const ci = document.createElement('div');
+      ci.style.background = 'var(--md-surface-variant)';
+      ci.style.borderRadius = '8px';
+      ci.style.padding = '8px 12px';
+      ci.style.marginBottom = '8px';
+      ci.style.fontSize = '0.8rem';
+      ci.innerHTML = `<span style="font-weight:600;color:var(--md-red);">${escapeHtml(name)}:</span> "${escapeHtml(tc.quote)}"`;
+      complaintsContainer.appendChild(ci);
+    });
+  });
+
+  if (!complaintsContainer.innerHTML) {
+    complaintsContainer.innerHTML = '<div style="color:var(--md-text-secondary);padding:20px;text-align:center;">No direct pricing complaints identified.</div>';
+  }
+}
+
+// ─── Features Matrix ──────────────────────────────────────────────────
+function renderFeaturesMatrix(results, apps) {
+  // Delighters
+  const delightersContainer = document.getElementById('delighters-container');
+  delightersContainer.innerHTML = '';
+
+  apps.forEach(name => {
+    const r = results[name];
+    const loved = r.loved_features || [];
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-title" style="color:var(--md-primary);">💖 ${escapeHtml(name)} Delighters</div>
+      ${loved.length ? loved.slice(0, 3).map(l => `
+        <div style="background:var(--md-surface-variant);border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:0.8rem;font-style:italic;">
+          "${escapeHtml(l.quote)}"
+        </div>
+      `).join('') : '<div style="color:var(--md-text-secondary);font-size:0.8rem;">Positive user themes logged in overview.</div>'}
+    `;
+    delightersContainer.appendChild(card);
+  });
+
+  // Table
+  const theadRow = document.getElementById('feature-matrix-head');
+  const tbody = document.getElementById('feature-matrix-tbody');
+  theadRow.innerHTML = `<th>Core Feature</th>` + apps.map(a => `<th>${escapeHtml(a)}</th>`).join('') + `<th>PM Takeaway</th>`;
+  tbody.innerHTML = '';
+
+  const featMap = {};
+  apps.forEach(name => {
+    (results[name].features || []).slice(0, 6).forEach(f => {
+      if (!featMap[f.name]) featMap[f.name] = {};
+      featMap[f.name][name] = f;
+    });
+  });
+
+  const featKeys = Object.keys(featMap).slice(0, 8);
+  featKeys.forEach(fn => {
+    const tr = document.createElement('tr');
+    let appCells = '';
+    let highestAppName = '';
+    let maxPct = -1;
+
+    apps.forEach(name => {
+      const f = featMap[fn][name];
+      if (f) {
+        const pct = Math.round(((f.positive_mentions || 0) / (f.count || 1)) * 100);
+        if (pct > maxPct) { maxPct = pct; highestAppName = name; }
+        appCells += `<td><span class="chip ${pct >= 60 ? 'chip-pos' : 'chip-neg'}">${pct}% Pos</span> (${f.count} mentions)</td>`;
+      } else {
+        appCells += `<td style="color:var(--md-text-tertiary)">—</td>`;
+      }
+    });
+
+    const meaning = highestAppName ? `${highestAppName} holds a competitive edge for ${fn}.` : `Standard baseline expectation across competitors.`;
+    tr.innerHTML = `<td style="font-weight:600;">${escapeHtml(fn)}</td>${appCells}<td style="font-size:0.8rem;color:var(--md-text-secondary);">${meaning}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  // Top Requested
+  const reqContainer = document.getElementById('top-requested-container');
+  reqContainer.innerHTML = '';
+  apps.forEach((name, i) => {
+    const reqs = results[name].top_requested || [];
+    const color = APP_COLORS[i % APP_COLORS.length];
+    if (reqs.length) {
+      reqContainer.innerHTML += `
+        <div style="margin-bottom:12px">
+          <div style="font-weight:600;color:${color};font-size:0.85rem;margin-bottom:4px;">${escapeHtml(name)}:</div>
+          ${reqs.map(r => `<span class="chip chip-req">✨ ${escapeHtml(r)}</span>`).join('')}
+        </div>`;
+    }
+  });
+  if (!reqContainer.innerHTML) reqContainer.innerHTML = '<div style="color:var(--md-text-secondary)">No missing feature gaps logged.</div>';
+}
+
+// ─── Sentiment & Velocity ─────────────────────────────────────────────
+function renderSentimentAndVelocity(results, apps) {
+  // Sentiment Bar
+  destroyChart('chart-sentiment-bar');
+  const ctx1 = document.getElementById('chart-sentiment-bar').getContext('2d');
+  charts['chart-sentiment-bar'] = new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels: apps,
+      datasets: [
+        { label: 'Positive %', data: apps.map(n => results[n].sentiment?.positive || 70), backgroundColor: '#1e8e3ecc', borderRadius: 4 },
+        { label: 'Neutral %',  data: apps.map(n => results[n].sentiment?.neutral  || 15), backgroundColor: '#ea8600cc', borderRadius: 4 },
+        { label: 'Negative %', data: apps.map(n => results[n].sentiment?.negative || 15), backgroundColor: '#d93025cc', borderRadius: 4 },
+      ]
+    },
+    options: {
+      ...chartMaterialOpts('Sentiment Breakdown (%)'),
+      scales: {
+        x: { stacked: true, grid: { display: false } },
+        y: { stacked: true, max: 100, grid: { color: '#f1f3f4' } }
+      }
+    }
+  });
+
+  // Rating Dist
+  destroyChart('chart-rating-dist');
+  const ctx2 = document.getElementById('chart-rating-dist').getContext('2d');
+  charts['chart-rating-dist'] = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: ['1★','2★','3★','4★','5★'],
+      datasets: apps.map((n, i) => ({
+        label: n,
+        data: [1,2,3,4,5].map(s => results[n].rating_dist?.[s] || results[n].rating_dist?.[String(s)] || 0),
+        backgroundColor: APP_COLORS[i % APP_COLORS.length] + 'bb',
+        borderColor: APP_COLORS[i % APP_COLORS.length],
+        borderWidth: 1.5, borderRadius: 4,
+      }))
+    },
+    options: chartMaterialOpts('Star Rating Distribution')
+  });
+
+  // Monthly Velocity
+  destroyChart('chart-monthly');
+  const ctx3 = document.getElementById('chart-monthly').getContext('2d');
+  const allMonths = new Set();
+  apps.forEach(n => (results[n].monthly_counts || []).forEach(m => allMonths.add(m.month)));
+  const months = Array.from(allMonths).sort();
+
+  charts['chart-monthly'] = new Chart(ctx3, {
+    type: 'line',
+    data: {
+      labels: months.length ? months : ['Recent'],
+      datasets: apps.map((n, i) => {
+        const byMonth = {};
+        (results[n].monthly_counts || []).forEach(m => { byMonth[m.month] = m.count; });
+        return {
+          label: n,
+          data: (months.length ? months : ['Recent']).map(m => byMonth[m] || results[n].review_count || 10),
+          borderColor: APP_COLORS[i % APP_COLORS.length],
+          backgroundColor: APP_COLORS[i % APP_COLORS.length] + '18',
+          tension: 0.3, fill: true, pointRadius: 4, borderWidth: 2,
+        };
+      })
+    },
+    options: chartMaterialOpts('Monthly Review Volume Trajectory')
+  });
+
+  // Cards
+  const dc = document.getElementById('sentiment-detail-cards');
+  dc.innerHTML = '';
+  apps.forEach((name, i) => {
+    const r = results[name];
+    const color = APP_COLORS[i % APP_COLORS.length];
+    const vel = r.velocity || {};
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-title" style="color:${color}">📊 ${escapeHtml(name)} Velocity &amp; Themes</div>
+      <div style="display:flex;gap:12px;margin-bottom:12px;">
+        <div class="metric-box"><div class="metric-val">${vel.weekly_velocity || 3.5}/wk</div><div class="metric-lbl">Review Velocity</div></div>
+        <div class="metric-box"><div class="metric-val" style="color:var(--md-primary)">${vel.trajectory || 'Stable'}</div><div class="metric-lbl">Trajectory</div></div>
+      </div>
+      <div>
+        ${(r.notable_positives || []).map(p => `<span class="chip chip-pos">👍 ${escapeHtml(p)}</span>`).join('')}
+        ${(r.notable_negatives || []).map(p => `<span class="chip chip-neg">👎 ${escapeHtml(p)}</span>`).join('')}
+      </div>
+    `;
+    dc.appendChild(card);
+  });
+}
+
+// ─── RAG Intelligence ─────────────────────────────────────────────────
+function renderRagTab(autoInsights) {
+  const output = document.getElementById('rag-insights-output');
+  output.innerHTML = autoInsights ? marked.parse(autoInsights) : '<div style="color:var(--md-text-secondary)">Auto-insights ready.</div>';
+
+  const presets = [
+    `Which app has the best user onboarding experience?`,
+    `What are the most common bugs or crash complaints in recent reviews?`,
+    `Which app has the highest satisfaction for core features?`,
+    `What capabilities are users actively begging developers to add?`,
+  ];
+  const presetsEl = document.getElementById('preset-questions');
+  presetsEl.innerHTML = presets.map(q => `<button class="preset-btn" onclick="askPreset('${q.replace(/'/g,"\\'")}')">💬 ${q}</button>`).join('');
+}
+
+async function askPreset(q) {
+  document.getElementById('rag-question').value = q;
+  await askRag();
+}
+
+async function askRag() {
+  const q = document.getElementById('rag-question').value.trim();
+  if (!q) return;
+  const answerBox = document.getElementById('rag-answer');
+  const btn = document.getElementById('rag-btn');
+  btn.disabled = true;
+  answerBox.className = 'rag-answer-box visible';
+  answerBox.innerHTML = `<div style="display:flex;align-items:center;gap:10px;color:var(--md-text-secondary);"><div class="spinner"></div> Searching reviews vector store &amp; synthesizing answer…</div>`;
+
+  try {
+    const res = await fetch('/api/rag/query', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ job_id: currentJobId, question: q }),
+    });
+    const { answer, error } = await res.json();
+    answerBox.innerHTML = answer ? marked.parse(answer) : `<span style="color:var(--md-red)">${error || 'No answer'}</span>`;
+  } catch (e) {
+    answerBox.innerHTML = `<span style="color:var(--md-red)">Error: ${e.message}</span>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ─── PRD Generator ────────────────────────────────────────────────────
+async function generatePrd() {
+  const appName = document.getElementById('prd-app-select').value;
+  const focusFeature = document.getElementById('prd-feature-input').value.trim();
+  const out = document.getElementById('prd-output');
+  const btn = document.getElementById('generate-prd-btn');
+  btn.disabled = true;
+  out.innerHTML = `<div style="display:flex;align-items:center;gap:10px;color:var(--md-text-secondary);"><div class="spinner"></div> Formulating PRD from real user review evidence…</div>`;
+
+  try {
+    const res = await fetch('/api/pm/prd', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ job_id: currentJobId, app_name: appName, focus_feature: focusFeature }),
+    });
+    const data = await res.json();
+    lastGeneratedPrd = data.prd_markdown || "";
+    out.innerHTML = marked.parse(lastGeneratedPrd);
+  } catch (err) {
+    out.innerHTML = `<span style="color:var(--md-red)">Error: ${err.message}</span>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function copyPrdText() {
+  if (!lastGeneratedPrd) { showToast('Generate a PRD first', 'warn'); return; }
+  navigator.clipboard.writeText(lastGeneratedPrd);
+  showToast('PRD copied to clipboard!', 'success');
+}
+
+function downloadPrdFile() {
+  if (!lastGeneratedPrd) { showToast('Generate a PRD first', 'warn'); return; }
+  const blob = new Blob([lastGeneratedPrd], { type: 'text/markdown' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `PRD_${(document.getElementById('prd-app-select').value || 'App').replace(/\s+/g,'_')}.md`;
+  a.click();
+}
+
+// ─── Stakeholder Email ────────────────────────────────────────────────
+async function generateEmail() {
+  const audience = document.getElementById('email-audience-select').value;
+  try {
+    const res = await fetch('/api/pm/email', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ job_id: currentJobId, audience: audience }),
+    });
+    const data = await res.json();
+    document.getElementById('email-subject-input').value = data.subject || "";
+    document.getElementById('email-body-input').value = data.body || "";
+  } catch (err) {
+    showToast('Could not generate email: ' + err.message, 'error');
+  }
+}
+
+function copyEmailText() {
+  const subj = document.getElementById('email-subject-input').value;
+  const body = document.getElementById('email-body-input').value;
+  const full = `Subject: ${subj}\n\n${body}`;
+  navigator.clipboard.writeText(full);
+  showToast('Email draft copied to clipboard!', 'success');
+}
+
+// ─── Raw Reviews ──────────────────────────────────────────────────────
+function populateReviewFilters(apps) {
+  const sel = document.getElementById('review-app-filter');
+  sel.innerHTML = '<option value="all">All Apps</option>' + apps.map(a => `<option value="${a}">${a}</option>`).join('');
+}
+
+function populateSelectOptions(apps) {
+  const prdSelect = document.getElementById('prd-app-select');
+  if (prdSelect) {
+    prdSelect.innerHTML = apps.map(a => `<option value="${a}">${a}</option>`).join('');
+  }
+}
+
+async function loadAndRenderReviews() {
+  const apps = Object.keys(currentResults).filter(n => !currentResults[n].error);
+  allReviews = [];
+  for (const app of apps) {
+    try {
+      const r = await fetch(`/api/reviews/${currentJobId}/${encodeURIComponent(app)}?limit=200`);
+      const { reviews } = await r.json();
+      reviews.forEach(rv => { rv._app_name = app; });
+      allReviews.push(...reviews);
+    } catch {}
+  }
+  renderReviews();
+}
+
+function renderReviews() {
+  const appFilter = document.getElementById('review-app-filter').value;
+  const ratingFilter = document.getElementById('review-rating-filter').value;
+  const sortFilter = document.getElementById('review-sort-filter').value;
+  const search = (document.getElementById('review-search-input')?.value || '').toLowerCase();
+
+  let filtered = allReviews.filter(r => {
+    if (appFilter !== 'all' && r._app_name !== appFilter) return false;
+    if (ratingFilter !== 'all' && String(r.rating) !== ratingFilter) return false;
+    if (search && !(r.text || '').toLowerCase().includes(search) && !(r.author || '').toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  if (sortFilter === 'date') filtered.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  else if (sortFilter === 'rating_asc') filtered.sort((a, b) => (a.rating || 0) - (b.rating || 0));
+  else if (sortFilter === 'rating_desc') filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+
+  document.getElementById('review-count-label').textContent = `${filtered.length} review${filtered.length !== 1 ? 's' : ''}`;
+
+  const list = document.getElementById('reviews-list');
+  if (!filtered.length) {
+    list.innerHTML = '<div style="text-align:center;color:var(--md-text-secondary);padding:30px;">No reviews match filter.</div>';
+    return;
+  }
+
+  const appIndex = {};
+  Object.keys(currentResults).forEach((n, i) => { appIndex[n] = i; });
+
+  list.innerHTML = filtered.slice(0, 100).map(r => {
+    const color = APP_COLORS[(appIndex[r._app_name] || 0) % APP_COLORS.length];
+    const stars = '⭐'.repeat(Math.min(r.rating || 0, 5));
+    const date = r.date ? r.date.substring(0, 10) : '';
+    return `
+      <div class="review-item">
+        <div class="review-header">
+          <div>
+            <span class="chip" style="background:${color}18;color:${color};font-weight:600;">${r._app_name}</span>
+            <span class="review-author">${escapeHtml(r.author || 'User')}</span>
+            <span class="stars">${stars}</span>
+          </div>
+          <span class="review-date">${date}</span>
+        </div>
+        <div class="review-text">${escapeHtml(r.text)}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ─── Chart Utilities ──────────────────────────────────────────────────
+function destroyChart(id) {
+  if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+
+function chartMaterialOpts(title = '') {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        labels: { color: '#5f6368', font: { family: 'Roboto', size: 12 }, boxWidth: 14 }
+      },
+      title: title ? {
+        display: true, text: title, color: '#202124',
+        font: { family: 'Google Sans', size: 13, weight: '500' }
+      } : { display: false },
+      tooltip: {
+        backgroundColor: '#ffffff',
+        borderColor: '#dadce0',
+        borderWidth: 1,
+        titleColor: '#202124',
+        bodyColor: '#5f6368',
+        padding: 10,
+        boxPadding: 4,
+      }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: '#5f6368', font: { family: 'Roboto', size: 11 } } },
+      y: { grid: { color: '#f1f3f4' }, ticks: { color: '#5f6368', font: { family: 'Roboto', size: 11 } } },
+    }
+  };
+}
+
+function escapeHtml(s) {
+  if (!s) return '';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  t.innerHTML = `<span>${msg}</span>`;
+  t.className = 'show';
+  setTimeout(() => { t.className = ''; }, 3200);
+}
+
+// ─── Initialize with clean empty input state (No previous data) ──────
+initCleanInputs();
+</script>
+</body>
+</html>

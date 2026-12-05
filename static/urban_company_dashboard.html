@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Urban Company — Multi-Source Discovery Engine</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #6366f1;
+      --accent-soft: #eef2ff;
+      --pos: #10b981;
+      --pos-soft: #ecfdf5;
+      --neg: #ef4444;
+      --neg-soft: #fef2f2;
+      --neu: #f59e0b;
+      --neu-soft: #fffbeb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: #4f46e5;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 24px auto;
+      padding: 0 24px 60px;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi-val {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .source-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .source-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .source-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .q-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .q-head {
+      padding: 16px 20px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .q-head:hover {
+      background: #f8fafc;
+    }
+
+    .q-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-right: 8px;
+    }
+
+    .q-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .q-meta {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-shrink: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .pill-pos {
+      background: var(--pos-soft);
+      color: #047857;
+    }
+
+    .pill-neg {
+      background: var(--neg-soft);
+      color: #b91c1c;
+    }
+
+    .pill-neu {
+      background: var(--neu-soft);
+      color: #b45309;
+    }
+
+    .q-body {
+      display: none;
+      padding: 0 20px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .q-card.open .q-body {
+      display: block;
+      padding-top: 16px;
+    }
+
+    .q-summary {
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .themes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .theme-chip {
+      background: var(--accent-soft);
+      color: #3730a3;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .bar-wrap {
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #e2e8f0;
+      margin-bottom: 14px;
+    }
+
+    .bar-pos {
+      background: var(--pos);
+    }
+
+    .bar-neu {
+      background: var(--neu);
+    }
+
+    .bar-neg {
+      background: var(--neg);
+    }
+
+    .quotes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .quote-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      background: #fff;
+    }
+
+    .quote-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      gap: 8px;
+    }
+
+    .quote-text {
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .quote-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      background: #f1f5f9;
+      color: #475569;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 18px;
+    }
+
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .panel-card h3 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 12px;
+    }
+
+    .filters input,
+    .filters select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+
+    .filters input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .rag-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .rag-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .rag-form input {
+      flex: 1;
+      min-width: 260px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    .rag-answer {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      white-space: pre-wrap;
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+    }
+
+    .loading {
+      padding: 40px;
+      text-align: center;
+      color: var(--muted);
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Urban Company — Multi-Source Discovery Engine</h1>
+        <p>Play Store, App Store, Reddit, YouTube, Trustpilot/Consumer Forums & Shareholder/Earnings Transcripts</p>
+      </div>
+      <div class="actions">
+        <button class="btn" id="refreshBtn" onclick="loadData(true)">Refresh Multi-Source Data</button>
+        <a class="btn btn-primary" href="/api/urban-company/export/csv">Export CSV</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Total Records Analyzed</div>
+        <div class="kpi-val" id="kpiTotal">—</div>
+        <div class="kpi-sub" id="kpiSources">Loading...</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Average Rating</div>
+        <div class="kpi-val" id="kpiAvg">—</div>
+        <div class="kpi-sub">Across all retrieved sources</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Positive (4–5★)</div>
+        <div class="kpi-val" id="kpiPos" style="color:var(--pos)">—</div>
+        <div class="kpi-sub" id="kpiPosSub">Satisfied / retained voices</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Negative (1–2★)</div>
+        <div class="kpi-val" id="kpiNeg" style="color:var(--neg)">—</div>
+        <div class="kpi-sub" id="kpiNegSub">Friction / churn voices</div>
+      </div>
+    </div>
+
+    <div class="source-strip" id="sourceStrip"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('questions', this)">8 Research Questions</button>
+      <button class="tab-btn" onclick="switchTab('segments', this)">Category & City Matrix</button>
+      <button class="tab-btn" onclick="switchTab('explorer', this)">Evidence Explorer</button>
+      <button class="tab-btn" onclick="switchTab('constraints', this)">Constraints & Engine Evolution</button>
+      <button class="tab-btn" onclick="switchTab('evals', this)">AI Evals & Learnings</button>
+      <button class="tab-btn" onclick="switchTab('upload-csv', this)">Upload CSV File</button>
+      <button class="tab-btn" onclick="switchTab('llm-judge', this)">LLM as Judge</button>
+      <button class="tab-btn" onclick="switchTab('rag', this)">Gemini AI Research Assistant</button>
+    </div>
+
+    <section id="tab-questions" class="tab-panel active">
+      <div id="questionsExecutiveOverview" style="margin-bottom:20px;"></div>
+      <div class="q-list" id="questionsList">
+        <div class="loading">Loading multi-source Urban Company analysis...</div>
+      </div>
+    </section>
+
+    <section id="tab-segments" class="tab-panel">
+      <div class="grid-2">
+        <div class="panel-card">
+          <h3>Service Category Breakdown</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Records</th>
+                <th>Avg ★</th>
+                <th>Pos %</th>
+                <th>Neg %</th>
+              </tr>
+            </thead>
+            <tbody id="catTableBody"></tbody>
+          </table>
+        </div>
+        <div class="panel-card">
+          <h3>City Mentions Breakdown</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>City / Region</th>
+                <th>Mentions</th>
+                <th>Avg ★</th>
+              </tr>
+            </thead>
+            <tbody id="cityTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-top:20px;">
+        <div
+          style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <div>
+            <h3 style="margin-bottom:4px;">Negative Reviews Infographic by Theme (THM-01–THM-16)</h3>
+            <p style="font-size:0.84rem;color:var(--muted);">Ranked from highest to lowest 1–2★ negative review volume.
+              Click any bar to inspect those reviews in Evidence Explorer.</p>
+          </div>
+          <div style="display:flex;gap:12px;font-size:0.78rem;align-items:center;">
+            <span><span
+                style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--neg);margin-right:4px;"></span>Negative
+              (1–2★)</span>
+            <span><span
+                style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--neu);margin-right:4px;"></span>Neutral
+              (3★)</span>
+            <span><span
+                style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--pos);margin-right:4px;"></span>Positive
+              (4–5★)</span>
+          </div>
+        </div>
+        <div class="kpis" id="themeNegCallouts" style="margin-bottom:18px;"></div>
+        <div id="themeNegInfographic" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </section>
+
+    <section id="tab-explorer" class="tab-panel">
+      <div class="filters">
+        <input type="text" id="searchInput"
+          placeholder="Search across Play Store, App Store, Reddit, YouTube, Trustpilot & Earnings..."
+          oninput="debouncedSearch()" />
+        <select id="srcFilter" onchange="runSearch()">
+          <option value="">All Sources</option>
+          <option value="App Stores">App Stores (Play + Apple)</option>
+          <option value="Reddit & Social">Reddit & Social</option>
+          <option value="YouTube">YouTube Comments</option>
+          <option value="Review & Complaint Forums">Trustpilot & Complaint Forums</option>
+          <option value="Shareholder Letters & Earnings">Shareholder Letters & Earnings</option>
+        </select>
+        <select id="qFilter" onchange="runSearch()">
+          <option value="">All 8 Questions</option>
+          <option value="Q1">Q1: Post-booking expectations</option>
+          <option value="Q2">Q2: Need trigger & timing</option>
+          <option value="Q3">Q3: Repeat & cross-category choice</option>
+          <option value="Q4">Q4: Why book again or not</option>
+          <option value="Q5">Q5: Outside app (local/neighbours/WhatsApp)</option>
+          <option value="Q6">Q6: What separates returners vs churners</option>
+          <option value="Q7">Q7: Category, city & household patterns</option>
+          <option value="Q8">Q8: Consistent unmet needs</option>
+        </select>
+        <select id="catFilter" onchange="runSearch()">
+          <option value="">All Categories</option>
+          <option value="AC & Appliance Repair">AC & Appliance Repair</option>
+          <option value="Salon, Spa & Grooming">Salon, Spa & Grooming</option>
+          <option value="Cleaning & Pest Control">Cleaning & Pest Control</option>
+          <option value="Plumbing, Electrical & Carpentry">Plumbing, Electrical & Carpentry</option>
+          <option value="Painting & Home Improvement">Painting & Home Improvement</option>
+        </select>
+        <select id="sentFilter" onchange="runSearch()">
+          <option value="">All Sentiments</option>
+          <option value="positive">Positive (4–5★)</option>
+          <option value="neutral">Neutral (3★)</option>
+          <option value="negative">Negative (1–2★)</option>
+        </select>
+        <select id="pricingFilter" onchange="runSearch()">
+          <option value="all">All Topics (Incl. Pricing)</option>
+          <option value="exclude_pricing">Exclude Pricing-Only (Eval_06)</option>
+          <option value="pricing_only">Pricing-Related Only</option>
+        </select>
+        <select id="themeFilter" onchange="runSearch()">
+          <option value="">All 16 Selected Themes (THM-01–16)</option>
+        </select>
+      </div>
+      <div id="explorerCount" style="font-size:0.85rem;color:var(--muted);margin-bottom:10px;"></div>
+      <div class="quotes-grid" id="explorerResults"></div>
+    </section>
+
+    <section id="tab-constraints" class="tab-panel">
+      <div class="panel-card" style="margin-bottom:18px;">
+        <h3 style="margin-bottom:6px;">How the Engine Was Modified: Initial Retrieval → Constraint Filtering</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:14px;">
+          Tracks every filtering stage from the initial raw multi-source crawl down to the clean, constraint-compliant
+          dataset used for all 8 Research Questions and Gemini AI answers.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Pipeline Stage</th>
+              <th>Records Remaining</th>
+              <th>Change</th>
+              <th>What Was Filtered / Applied</th>
+            </tr>
+          </thead>
+          <tbody id="evolutionTableBody"></tbody>
+        </table>
+      </div>
+      <div class="panel-card" style="margin-bottom:18px;">
+        <h3 style="margin-bottom:8px;">Business Answer Rules & Scope Constraints</h3>
+        <div id="businessRulesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="panel-card">
+        <h3 style="margin-bottom:6px;">Stage 6: Selected Themes & Tags Coverage (THM-01–THM-16)</h3>
+        <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">Click any theme row to filter matching
+          records in the Evidence Explorer.</p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Theme ID</th>
+                <th>Product Outcome</th>
+                <th>Theme Name</th>
+                <th>Filter Tags Applied</th>
+                <th>Records</th>
+                <th>Avg ★</th>
+              </tr>
+            </thead>
+            <tbody id="themesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-evals" class="tab-panel">
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <h3 style="margin-bottom:4px;">Golden Set Sheet Evaluation (gid=98765432) — New Engine Tag vs. Human Theme &amp; Tag</h3>
+            <p style="font-size:0.84rem;color:var(--muted);">Synced directly from your Golden Set tab. Your <strong>Human Theme</strong> and <strong>Human Tag</strong> are kept unchanged; <strong>New Engine Tag</strong> and <strong>Improvements Done</strong> show how the updated Stage-9 engine performs.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-primary" onclick="downloadSheetGoldenCsv()">Download Evaluated CSV</button>
+            <a href="https://docs.google.com/spreadsheets/d/1NFSG36xoN63MrShWWOTfOGFzo8oU9_f8O1SZ3FBZE78/edit?gid=98765432#gid=98765432" target="_blank" rel="noopener noreferrer" class="btn">Open Golden Set Sheet ↗</a>
+          </div>
+        </div>
+        <div id="sheetGoldenKpis" class="kpis" style="margin-bottom:14px;"></div>
+        <div id="sheetGoldenHighlights" style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Number</th>
+                <th>Content</th>
+                <th>Link</th>
+                <th>Updated Engine Tag</th>
+                <th>Human Theme (Unchanged)</th>
+                <th>Human Tag (Unchanged)</th>
+                <th>Old Verdict → New Status</th>
+                <th>Improvements Done</th>
+              </tr>
+            </thead>
+            <tbody id="sheetGoldenBody">
+              <tr><td colspan="8" class="loading">Loading Golden Set Sheet evaluation...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div
+          style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <h3 style="margin-bottom:4px;">20 Golden Set — Human-in-the-Loop Eval Builder</h3>
+            <p style="font-size:0.84rem;color:var(--muted);">AI-generated 20-record golden set. Type your <strong>Human Tag</strong>, select <strong>Verdict</strong>, and add <strong>Improvement</strong> notes, then download as CSV to import directly into Google Sheets.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span id="goldenSetStatus" style="font-size:0.8rem;color:var(--muted);"></span>
+            <button class="btn" id="goldenGenBtn" onclick="loadGoldenSet(true)">Generate New 20 Set</button>
+            <button class="btn btn-primary" onclick="downloadGoldenSetCsv()">Download CSV (Google Sheets Ready)</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Number</th>
+                <th>Content</th>
+                <th>Link</th>
+                <th>Engine Tag</th>
+                <th>Human Theme</th>
+                <th>Human Tag</th>
+                <th>Verdict</th>
+                <th>Improvement</th>
+              </tr>
+            </thead>
+            <tbody id="goldenSetTableBody">
+              <tr>
+                <td colspan="8" class="loading">Loading 20 Golden Set...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-upload-csv" class="tab-panel">
+      <div class="panel-card" style="margin-bottom:18px;">
+        <h3 style="margin-bottom:4px;">Upload Golden Set CSV — Re-Tag &amp; Compare Improvements</h3>
+        <p style="font-size:0.84rem;color:var(--muted);margin-bottom:14px;">
+          Upload your filled Golden Set CSV file. The updated Stage-9 engine will generate new 1-Theme / 1-Tag predictions, compare them against your Human Theme &amp; Human Tag, and show exact before-vs-after improvements.
+        </p>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;">
+          <input type="file" id="csvUploadInput" accept=".csv" style="padding:7px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:0.85rem;" />
+          <button class="btn btn-primary" id="csvUploadBtn" onclick="evaluateUploadedCsv()">Re-Tag &amp; Compare CSV</button>
+        </div>
+        <div id="csvKpis" class="kpis" style="display:none;margin-bottom:16px;">
+          <div class="kpi"><div class="kpi-label">Previous Accuracy</div><div class="kpi-val" id="csvOldAcc">—</div><div class="kpi-sub" id="csvOldSub">—</div></div>
+          <div class="kpi"><div class="kpi-label">New Engine Accuracy</div><div class="kpi-val" id="csvNewAcc" style="color:var(--pos)">—</div><div class="kpi-sub" id="csvNewSub">—</div></div>
+          <div class="kpi"><div class="kpi-label">Accuracy Lift</div><div class="kpi-val" id="csvLift" style="color:var(--accent)">—</div><div class="kpi-sub">Theme / Filter alignment</div></div>
+          <div class="kpi"><div class="kpi-label">Rows Improved</div><div class="kpi-val" id="csvImproved">—</div><div class="kpi-sub">Cleaned or newly passed</div></div>
+        </div>
+        <div id="csvHighlights" style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px;"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Number</th>
+                <th>Content</th>
+                <th>Old Engine Tag</th>
+                <th>New Engine Tag (Updated)</th>
+                <th>Your Human Theme &amp; Tag</th>
+                <th>New Match Status</th>
+                <th>What Was Improved</th>
+              </tr>
+            </thead>
+            <tbody id="csvCompareBody">
+              <tr><td colspan="7" class="loading">Select a Golden Set .csv file and click "Re-Tag &amp; Compare CSV".</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-llm-judge" class="tab-panel">
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div
+          style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <div>
+            <h3 style="margin-bottom:4px;">LLM-as-a-Judge (Groq): Engine Themes &amp; Tags Audit</h3>
+            <p style="font-size:0.84rem;color:var(--muted);">Samples real records from the Gemini-built discovery
+              engine, asks Groq (llama-3.3-70b-versatile) to independently assign THM-01–THM-16 themes &amp; tags, and
+              scores accuracy.</p>
+          </div>
+          <button class="btn btn-primary" id="judgeRunBtn" onclick="loadLlmJudge(true)">Run Fresh Groq Judge</button>
+        </div>
+        <div class="kpis" id="judgeKpis" style="margin-bottom:16px;">
+          <div class="kpi">
+            <div class="kpi-label">Accuracy Rate</div>
+            <div class="kpi-val" id="judgeAcc">—</div>
+            <div class="kpi-sub" id="judgeAccSub">Loading...</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Theme Agreement</div>
+            <div class="kpi-val" id="judgeAgree">—</div>
+            <div class="kpi-sub">Primary THM-xx overlap</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Avg Judge Score</div>
+            <div class="kpi-val" id="judgeScore">—</div>
+            <div class="kpi-sub">Out of 5.0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Judge Model &amp; Sample</div>
+            <div class="kpi-val" id="judgeModel" style="font-size:1.1rem;">—</div>
+            <div class="kpi-sub" id="judgeSample">—</div>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Source &amp; Content</th>
+                <th>Engine Themes &amp; Tags</th>
+                <th>Groq Judge Themes &amp; Tags</th>
+                <th>Verdict</th>
+                <th>Score</th>
+                <th>Judge Reason</th>
+              </tr>
+            </thead>
+            <tbody id="judgeTableBody">
+              <tr>
+                <td colspan="6" class="loading">Click tab to run / load LLM-as-a-Judge audit...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <h3 style="margin-bottom:4px;">Golden Set Sheet Evaluation (gid=98765432) — New Engine Tag vs. Human Theme &amp; Tag</h3>
+            <p style="font-size:0.84rem;color:var(--muted);">Synced directly from your Golden Set tab. Your <strong>Human Theme</strong> and <strong>Human Tag</strong> are kept unchanged; <strong>New Engine Tag</strong> and <strong>Improvements Done</strong> show how the updated Stage-9 engine performs.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-primary" onclick="downloadSheetGoldenCsv()">Download Evaluated CSV</button>
+            <a href="https://docs.google.com/spreadsheets/d/1NFSG36xoN63MrShWWOTfOGFzo8oU9_f8O1SZ3FBZE78/edit?gid=98765432#gid=98765432" target="_blank" rel="noopener noreferrer" class="btn">Open Golden Set Sheet ↗</a>
+          </div>
+        </div>
+        <div id="sheetGoldenKpis" class="kpis" style="margin-bottom:14px;"></div>
+        <div id="sheetGoldenHighlights" style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Number</th>
+                <th>Content</th>
+                <th>Link</th>
+                <th>Updated Engine Tag</th>
+                <th>Human Theme (Unchanged)</th>
+                <th>Human Tag (Unchanged)</th>
+                <th>Old Verdict → New Status</th>
+                <th>Improvements Done</th>
+              </tr>
+            </thead>
+            <tbody id="sheetGoldenBody">
+              <tr><td colspan="8" class="loading">Loading Golden Set Sheet evaluation...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div
+          style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <h3 style="margin-bottom:4px;">20 Golden Set — Human-in-the-Loop Eval Builder</h3>
+            <p style="font-size:0.84rem;color:var(--muted);">AI-generated 20-record golden set. Type your <strong>Human Tag</strong>, select <strong>Verdict</strong>, and add <strong>Improvement</strong> notes, then download as CSV to import directly into Google Sheets.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span id="goldenSetStatus" style="font-size:0.8rem;color:var(--muted);"></span>
+            <button class="btn" id="goldenGenBtn" onclick="loadGoldenSet(true)">Generate New 20 Set</button>
+            <button class="btn btn-primary" onclick="downloadGoldenSetCsv()">Download CSV (Google Sheets Ready)</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Number</th>
+                <th>Content</th>
+                <th>Link</th>
+                <th>Engine Tag</th>
+                <th>Human Theme</th>
+                <th>Human Tag</th>
+                <th>Verdict</th>
+                <th>Improvement</th>
+              </tr>
+            </thead>
+            <tbody id="goldenSetTableBody">
+              <tr>
+                <td colspan="8" class="loading">Loading 20 Golden Set...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-rag" class="tab-panel">
+      <div class="rag-box">
+        <h3 style="margin-bottom:8px;">Ask Gemini AI (Grounded in All Retrieved Urban Company Sources)</h3>
+        <p style="font-size:0.86rem;color:var(--muted);margin-bottom:14px;">
+          Synthesizes answers with direct citations across Play Store, App Store, Reddit, YouTube, Trustpilot, Consumer
+          Forums, and Shareholder Letters.
+        </p>
+        <div class="rag-form">
+          <input type="text" id="ragInput"
+            placeholder="Ask any question about Urban Company customer retention, categories, or churn..." />
+          <button class="btn btn-primary" id="ragBtn" onclick="askRag()">Analyze with Gemini</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;" id="ragPresets"></div>
+        <div id="ragOutput"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let analysisData = null;
+    let searchTimer = null;
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let evalsLoaded = false;
+    let judgeLoaded = false;
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + name).classList.add("active");
+      if (name === "explorer" && document.getElementById("explorerResults").children.length === 0) {
+        runSearch();
+      }
+      if (name === "evals") {
+        if (!evalsLoaded) loadEvals();
+        if (goldenSetRows.length === 0) loadGoldenSet(false);
+      }
+      if (name === "llm-judge" && !judgeLoaded) {
+        loadLlmJudge(false);
+      }
+    }
+
+    let goldenSetRows = [];
+    let goldenSetOffset = 0;
+
+    async function loadGoldenSet(nextBatch = false) {
+      const btn = document.getElementById("goldenGenBtn");
+      const statusEl = document.getElementById("goldenSetStatus");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Generating...";
+      }
+      if (nextBatch) {
+        goldenSetOffset += 1;
+        localStorage.removeItem("uc_golden_set_edits");
+        document.getElementById("goldenSetTableBody").innerHTML = `<tr><td colspan="8" class="loading">Generating fresh 20-record Golden Set...</td></tr>`;
+      }
+      try {
+        const res = await fetch(`/api/urban-company/golden-set?size=20&offset=${goldenSetOffset}&_t=${Date.now()}`);
+        const gs = await res.json();
+        const saved = JSON.parse(localStorage.getItem("uc_golden_set_edits") || "{}");
+        goldenSetRows = (gs.rows || []).map(r => {
+          const prev = saved[r.number] || {};
+          return {
+            ...r,
+            human_theme: prev.human_theme !== undefined ? prev.human_theme : (r.human_theme || ""),
+            human_tag: prev.human_tag !== undefined ? prev.human_tag : (r.human_tag || ""),
+            verdict: prev.verdict !== undefined ? prev.verdict : (r.verdict || ""),
+            improvement: prev.improvement !== undefined ? prev.improvement : (r.improvement || ""),
+          };
+        });
+        renderGoldenSet();
+        if (statusEl) {
+          statusEl.textContent = `Batch #${goldenSetOffset + 1} (${goldenSetRows.length} rows)`;
+        }
+      } catch (e) {
+        document.getElementById("goldenSetTableBody").innerHTML = `<tr><td colspan="8">Failed to load Golden Set: ${esc(e)}</td></tr>`;
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Generate New 20 Set";
+        }
+      }
+    }
+
+    const FALLBACK_THEMES = [
+      {id:"THM-01", name:"Multi-Category Blindness", sheet_tags:"didn't know UC does, only use for salon, only for AC, thought UC is only, unaware of service, never tried other"},
+      {id:"THM-02", name:"Search & Taxonomy Mismatch", sheet_tags:"can't find option, confusing menu, wrong category, didn't know what to book, inspection vs repair, hidden under"},
+      {id:"THM-03", name:"Micro-Job & Small-Task Discovery Gap", sheet_tags:"small work, minor repair, single tap, one switch, quick fix, minimum order, won't come for small job"},
+      {id:"THM-04", name:"Post-Service Cross-Need & Diagnostic Blind Spots", sheet_tags:"technician noticed, also needed, suggested fixing, didn't cover, separate booking needed, second visit"},
+      {id:"THM-05", name:"Lifecycle & Seasonal Need Trigger Gaps", sheet_tags:"moving house, new flat, monsoon dampness, festival cleaning, summer AC, guests coming, post-renovation"},
+      {id:"THM-06", name:"Slot & Hyperlocal Availability Dead-Ends", sheet_tags:"no slots available, not serviceable, unavailable in my area, next slot after 3 days, no partner assigned"},
+      {id:"THM-07", name:"Bundling & Multi-Room Scope Confusion", sheet_tags:"add another service, book together, separate professional, combo package, full home vs room, custom requirement"},
+      {id:"THM-08", name:"Preventive Maintenance & Recurring Cadence Unawareness", sheet_tags:"forgot to service, filter change due, quarterly cleaning, every 3 months, deep clean reminder, maintenance schedule"},
+      {id:"THM-09", name:"Local Vendor vs. UC Value Perception", sheet_tags:"local plumber cheaper, neighborhood parlor, maid does it, local vendor, local technician, society"},
+      {id:"THM-10", name:"Cross-Category Trust Transfer Failure", sheet_tags:"good for salon but bad for repair, hit or miss, depends on category, electrician ruined, cleaning was bad, inconsistent"},
+      {id:"THM-11", name:"On-Site Scope & Diagnostic Surprise Anxiety", sheet_tags:"gas refill scam, spare parts, quoted double, misdiagnosed, upsell"},
+      {id:"THM-12", name:"Unsupervised Home Access & Safety Comfort", sheet_tags:"alone at home, elderly parents, strangers in house, background verified, safety concern, theft/damage"},
+      {id:"THM-13", name:"Post-Booking Support & Resolution Friction", sheet_tags:"AI bot loop, no customer care number, ticket closed, virtual agent, human support"},
+      {id:"THM-14", name:"Last-Minute Cancellation & Reschedule Unreliability", sheet_tags:"cancelled last minute, pro didn't show up, rescheduled twice, wasted my weekend, unreliable timing"},
+      {id:"THM-15", name:"Competitor Switching & Quick-Service Alternatives", sheet_tags:"switched to NoBroker, tried Snabbit, Pronto, local parlor app, faster arrival"},
+      {id:"THM-16", name:"Repeat Familiarity & Preferred Pro Continuity", sheet_tags:"same professional, request previous pro, had to explain again, favorite beautician, trusted technician"},
+    ];
+
+    function getThemeCatalog() {
+      return (analysisData && analysisData.themes_summary && analysisData.themes_summary.length)
+        ? analysisData.themes_summary
+        : FALLBACK_THEMES;
+    }
+
+    function getHumanThemeOptions(selectedVal) {
+      const themes = getThemeCatalog();
+      let opts = `<option value="" ${selectedVal === "" ? "selected" : ""}>— Select Human Theme —</option>`;
+      for (const t of themes) {
+        const val = `${t.id}: ${t.name}`;
+        opts += `<option value="${esc(val)}" ${selectedVal === val ? "selected" : ""}>${esc(val)}</option>`;
+      }
+      opts += `<option value="Out of Scope / Noise" ${selectedVal === "Out of Scope / Noise" ? "selected" : ""}>Out of Scope / Noise</option>`;
+      return opts;
+    }
+
+    function getHumanTagOptions(selectedTheme, selectedTag) {
+      if (!selectedTheme) {
+        return `<option value="">— Select Theme First —</option>`;
+      }
+      if (selectedTheme === "Out of Scope / Noise") {
+        const noiseTags = ["Non-retention noise", "Deleted / stub", "Out of scope", "Duplicate"];
+        let opts = `<option value="" ${selectedTag === "" ? "selected" : ""}>— Select Human Tag —</option>`;
+        for (const tg of noiseTags) {
+          opts += `<option value="${esc(tg)}" ${selectedTag === tg ? "selected" : ""}>${esc(tg)}</option>`;
+        }
+        return opts;
+      }
+      const tid = selectedTheme.split(":")[0].trim();
+      const thObj = getThemeCatalog().find(t => t.id === tid);
+      const rawTags = thObj && thObj.sheet_tags ? thObj.sheet_tags.split(",").map(s => s.trim()).filter(Boolean) : [];
+      let opts = `<option value="" ${selectedTag === "" ? "selected" : ""}>— Select Human Tag —</option>`;
+      for (const tg of rawTags) {
+        const tagLabel = `#${tg}`;
+        opts += `<option value="${esc(tagLabel)}" ${selectedTag === tagLabel ? "selected" : ""}>${esc(tagLabel)}</option>`;
+      }
+      opts += `<option value="Other / Custom" ${selectedTag === "Other / Custom" ? "selected" : ""}>Other / Custom</option>`;
+      return opts;
+    }
+
+    function onHumanThemeChange(idx, val) {
+      if (!goldenSetRows[idx]) return;
+      goldenSetRows[idx].human_theme = val;
+      goldenSetRows[idx].human_tag = "";
+      const tagSel = document.getElementById(`humanTagSel_${idx}`);
+      if (tagSel) {
+        tagSel.innerHTML = getHumanTagOptions(val, "");
+      }
+      saveGoldenRow(idx);
+    }
+
+    function renderGoldenSet() {
+      document.getElementById("goldenSetTableBody").innerHTML = goldenSetRows.map((r, idx) => `
+        <tr>
+          <td><strong>${esc(r.number)}</strong></td>
+          <td style="max-width:290px;font-size:0.82rem;">
+            <div style="font-weight:600;color:var(--muted);margin-bottom:2px;">${esc(r.source)}</div>
+            "${esc(r.content)}"
+          </td>
+          <td>${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;text-decoration:none;">Link ↗</a>` : "—"}</td>
+          <td style="max-width:180px;font-size:0.78rem;color:var(--accent);font-weight:600;">${esc(r.engine_tag)}</td>
+          <td>
+            <select onchange="onHumanThemeChange(${idx}, this.value)"
+              style="width:195px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:0.8rem;background:#fff;">
+              ${getHumanThemeOptions(r.human_theme || "")}
+            </select>
+          </td>
+          <td>
+            <select id="humanTagSel_${idx}" onchange="updateGoldenField(${idx}, 'human_tag', this.value)"
+              style="width:175px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:0.8rem;background:#fff;">
+              ${getHumanTagOptions(r.human_theme || "", r.human_tag || "")}
+            </select>
+          </td>
+          <td>
+            <select onchange="updateGoldenField(${idx}, 'verdict', this.value)"
+              style="padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:0.82rem;background:#fff;">
+              <option value="" ${r.verdict === "" ? "selected" : ""}>— Select —</option>
+              <option value="Pass" ${r.verdict === "Pass" ? "selected" : ""}>Pass</option>
+              <option value="Partial" ${r.verdict === "Partial" ? "selected" : ""}>Partial</option>
+              <option value="Fail" ${r.verdict === "Fail" ? "selected" : ""}>Fail</option>
+            </select>
+          </td>
+          <td>
+            <input type="text" value="${esc(r.improvement)}" placeholder="Type improvement..."
+              oninput="updateGoldenField(${idx}, 'improvement', this.value)"
+              style="width:175px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:0.82rem;" />
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function saveGoldenRow(idx) {
+      const saved = JSON.parse(localStorage.getItem("uc_golden_set_edits") || "{}");
+      const num = goldenSetRows[idx].number;
+      saved[num] = {
+        human_theme: goldenSetRows[idx].human_theme || "",
+        human_tag: goldenSetRows[idx].human_tag || "",
+        verdict: goldenSetRows[idx].verdict || "",
+        improvement: goldenSetRows[idx].improvement || "",
+      };
+      localStorage.setItem("uc_golden_set_edits", JSON.stringify(saved));
+    }
+
+    function updateGoldenField(idx, field, val) {
+      if (!goldenSetRows[idx]) return;
+      goldenSetRows[idx][field] = val;
+      saveGoldenRow(idx);
+    }
+
+    function csvCell(val) {
+      const s = String(val || "").replace(/"/g, '""');
+      return `"${s}"`;
+    }
+
+    function downloadGoldenSetCsv() {
+      const headers = ["Number", "Content", "Link", "Engine Tag", "Human Theme", "Human Tag", "Verdict", "Improvement"];
+      const lines = [headers.map(csvCell).join(",")];
+      for (const r of goldenSetRows) {
+        lines.push([
+          r.number,
+          r.content,
+          r.link,
+          r.engine_tag,
+          r.human_theme || "",
+          r.human_tag || "",
+          r.verdict || "",
+          r.improvement || "",
+        ].map(csvCell).join(","));
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "urban_company_golden_set_20.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function evaluateUploadedCsv() {
+      const input = document.getElementById("csvUploadInput");
+      const btn = document.getElementById("csvUploadBtn");
+      if (!input.files || !input.files[0]) {
+        alert("Please select a .csv file first.");
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Re-Tagging & Comparing...";
+      document.getElementById("csvCompareBody").innerHTML = `<tr><td colspan="7" class="loading">Running updated Stage-9 engine on uploaded CSV...</td></tr>`;
+      try {
+        const fd = new FormData();
+        fd.append("file", input.files[0]);
+        const res = await fetch("/api/urban-company/evaluate-csv", { method: "POST", body: fd });
+        const d = await res.json();
+        if (d.error) {
+          document.getElementById("csvCompareBody").innerHTML = `<tr><td colspan="7">Error: ${esc(d.error)}</td></tr>`;
+          return;
+        }
+        document.getElementById("csvKpis").style.display = "grid";
+        document.getElementById("csvOldAcc").textContent = `${d.old_accuracy_pct}%`;
+        document.getElementById("csvOldSub").textContent = `${d.old_pass} Pass · ${d.old_partial} Partial · ${d.old_fail} Fail`;
+        document.getElementById("csvNewAcc").textContent = `${d.new_theme_match_pct}%`;
+        document.getElementById("csvNewSub").textContent = `${d.new_exact_pass_pct}% exact/filtered pass`;
+        document.getElementById("csvLift").textContent = `${d.accuracy_lift_pct >= 0 ? "+" : ""}${d.accuracy_lift_pct}%`;
+        document.getElementById("csvImproved").textContent = `${d.improved_rows} / ${d.total_rows}`;
+
+        document.getElementById("csvHighlights").innerHTML = `
+          <div style="font-size:0.86rem;font-weight:700;margin-bottom:2px;">Improvements Summary</div>
+          ${(d.highlights || []).map(h => `<div class="q-summary" style="margin-bottom:2px;padding:8px 12px;font-size:0.84rem;">${esc(h)}</div>`).join("")}
+        `;
+
+        document.getElementById("csvCompareBody").innerHTML = (d.results || []).map(r => {
+          const stLow = (r.new_status || "").toLowerCase();
+          const pillCls = stLow.startsWith("pass") ? "pill-pos" : (stLow.includes("match") || stLow.includes("filtered") ? "pill-neu" : "pill-neg");
+          return `
+            <tr>
+              <td><strong>${esc(r.number)}</strong></td>
+              <td style="max-width:250px;font-size:0.8rem;">"${esc(r.content)}"</td>
+              <td style="max-width:150px;font-size:0.76rem;color:var(--muted);">${esc(r.old_engine_tag || "—")}</td>
+              <td style="max-width:165px;font-size:0.78rem;color:var(--accent);font-weight:700;">${esc(r.new_engine_tag)}</td>
+              <td style="max-width:180px;font-size:0.78rem;">
+                <div><strong>${esc(r.human_theme || "—")}</strong></div>
+                <div style="color:var(--muted);">${esc(r.human_tag || "—")}</div>
+              </td>
+              <td><span class="pill ${pillCls}">${esc(r.new_status)}</span></td>
+              <td style="max-width:210px;font-size:0.8rem;color:var(--ink);">${esc(r.improvement_summary)}</td>
+            </tr>
+          `;
+        }).join("");
+      } catch (e) {
+        document.getElementById("csvCompareBody").innerHTML = `<tr><td colspan="7">Failed: ${esc(e)}</td></tr>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Re-Tag & Compare CSV";
+      }
+    }
+
+    async function loadLlmJudge(refresh = false) {
+      const btn = document.getElementById("judgeRunBtn");
+      btn.disabled = true;
+      btn.textContent = refresh ? "Running Groq Judge..." : "Loading...";
+      try {
+        const res = await fetch(refresh ? "/api/urban-company/llm-judge" : "/api/urban-company/llm-judge?sample_size=20", {
+          method: refresh ? "POST" : "GET",
+          headers: refresh ? { "Content-Type": "application/json" } : {},
+          body: refresh ? JSON.stringify({ sample_size: 20 }) : undefined,
+        });
+        const j = await res.json();
+        judgeLoaded = true;
+        document.getElementById("judgeAcc").textContent = `${j.accuracy_rate_pct}%`;
+        document.getElementById("judgeAccSub").textContent = `${j.pass_count} Pass · ${j.partial_count} Partial · ${j.fail_count} Fail`;
+        document.getElementById("judgeAgree").textContent = `${j.theme_agreement_pct}%`;
+        document.getElementById("judgeScore").textContent = `${j.avg_score} / 5.0`;
+        document.getElementById("judgeModel").textContent = j.judge_model || "gemini";
+        document.getElementById("judgeSample").textContent = `${j.sample_size} total judged (showing ${j.display_count || (j.results || []).length})`;
+
+        document.getElementById("judgeTableBody").innerHTML = (j.results || []).map(row => {
+          const vLow = (row.verdict || "").toLowerCase();
+          const pillCls = vLow === "pass" ? "pill-pos" : (vLow === "partial" ? "pill-neu" : "pill-neg");
+          return `
+            <tr>
+              <td style="max-width:300px;font-size:0.82rem;">
+                <div style="font-weight:600;color:var(--muted);margin-bottom:3px;">${esc(row.source)} · ${row.rating}★</div>
+                "${esc(row.text)}"
+                ${row.source_url ? `<div><a href="${esc(row.source_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-size:0.75rem;font-weight:600;text-decoration:none;">View Source ↗</a></div>` : ""}
+              </td>
+              <td style="min-width:150px;">
+                <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;">${(row.engine_themes || []).map(t => `<span class="tag" style="background:var(--accent-soft);color:var(--accent);font-weight:600;">${esc(t)}</span>`).join("")}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:4px;">${(row.engine_tags || []).map(tg => `<span class="tag">#${esc(tg)}</span>`).join("")}</div>
+              </td>
+              <td style="min-width:150px;">
+                <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;">${(row.gemini_themes || []).map(t => `<span class="tag" style="background:var(--pos-soft);color:#047857;font-weight:600;">${esc(t)}</span>`).join("")}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:4px;">${(row.gemini_tags || []).map(tg => `<span class="tag">#${esc(tg)}</span>`).join("")}</div>
+              </td>
+              <td><span class="pill ${pillCls}">${esc(row.verdict)}</span></td>
+              <td><strong>${row.score}/5</strong></td>
+              <td style="max-width:220px;font-size:0.82rem;color:var(--muted);">${esc(row.reason)}</td>
+            </tr>
+          `;
+        }).join("");
+      } catch (e) {
+        document.getElementById("judgeTableBody").innerHTML = `<tr><td colspan="6">Failed to load LLM-as-a-Judge: ${esc(e)}</td></tr>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run Fresh Groq Judge";
+      }
+    }
+
+    let sheetGoldenRows = [];
+
+    function downloadSheetGoldenCsv() {
+      if (!sheetGoldenRows.length) {
+        alert("Golden Set evaluation is still loading.");
+        return;
+      }
+      const headers = ["Number", "Content", "Link", "Old Engine Tag", "Updated Engine Tag", "Human Theme", "Human Tag", "Old Verdict", "New Match Status", "Improvements Done"];
+      const lines = [headers.map(csvCell).join(",")];
+      for (const r of sheetGoldenRows) {
+        lines.push([
+          r.number,
+          r.content,
+          r.link,
+          r.old_engine_tag || "",
+          r.new_engine_tag,
+          r.human_theme || "",
+          r.human_tag || "",
+          r.old_verdict || "",
+          r.new_status,
+          r.improvement_summary,
+        ].map(csvCell).join(","));
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "urban_company_golden_eval_updated.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function loadEvals() {
+      try {
+        const res = await fetch("/api/urban-company/evals");
+        const ev = await res.json();
+        evalsLoaded = true;
+        const ge = ev.golden_eval || {};
+        sheetGoldenRows = ge.results || [];
+        if (sheetGoldenRows.length) {
+          document.getElementById("sheetGoldenKpis").innerHTML = `
+            <div class="kpi"><div class="kpi-label">Old Engine Accuracy</div><div class="kpi-val">${ge.old_accuracy_pct}%</div><div class="kpi-sub">${ge.old_pass} Pass · ${ge.old_partial} Partial · ${ge.old_fail} Fail</div></div>
+            <div class="kpi"><div class="kpi-label">Updated Engine Accuracy</div><div class="kpi-val" style="color:var(--pos)">${ge.new_theme_match_pct}%</div><div class="kpi-sub">${ge.new_exact_pass_pct}% exact/filtered pass</div></div>
+            <div class="kpi"><div class="kpi-label">Accuracy Lift</div><div class="kpi-val" style="color:var(--accent)">${ge.accuracy_lift_pct >= 0 ? "+" : ""}${ge.accuracy_lift_pct}%</div><div class="kpi-sub">After Stage 8 &amp; 9 fixes</div></div>
+            <div class="kpi"><div class="kpi-label">Rows Improved</div><div class="kpi-val">${ge.improved_rows} / ${ge.total_rows}</div><div class="kpi-sub">${ge.filtered_oos_count} OOS filtered · ${ge.single_tag_cleaned_count} 1-Tag cleaned</div></div>
+          `;
+          document.getElementById("sheetGoldenHighlights").innerHTML = (ge.highlights || []).map(h =>
+            `<div class="q-summary" style="margin-bottom:2px;padding:8px 12px;font-size:0.83rem;">${esc(h)}</div>`
+          ).join("");
+          document.getElementById("sheetGoldenBody").innerHTML = ge.results.map(r => {
+            const stLow = (r.new_status || "").toLowerCase();
+            const pillCls = stLow.startsWith("pass") ? "pill-pos" : (stLow.includes("match") || stLow.includes("filtered") ? "pill-neu" : "pill-neg");
+            return `
+              <tr>
+                <td><strong>${esc(r.number)}</strong></td>
+                <td style="max-width:250px;font-size:0.8rem;">"${esc(r.content)}"</td>
+                <td>${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;text-decoration:none;">Link ↗</a>` : "—"}</td>
+                <td style="max-width:170px;font-size:0.78rem;color:var(--accent);font-weight:700;">
+                  <div>${esc(r.new_engine_tag)}</div>
+                  <div style="font-size:0.72rem;color:var(--muted);font-weight:400;margin-top:2px;">Old: ${esc(r.old_engine_tag || "—")}</div>
+                </td>
+                <td style="max-width:175px;font-size:0.8rem;"><strong>${esc(r.human_theme || "—")}</strong></td>
+                <td style="font-size:0.8rem;color:var(--muted);">${esc(r.human_tag || "—")}</td>
+                <td>
+                  <div style="font-size:0.74rem;color:var(--muted);margin-bottom:2px;">Old: ${esc(r.old_verdict)}</div>
+                  <span class="pill ${pillCls}">${esc(r.new_status)}</span>
+                </td>
+                <td style="max-width:220px;font-size:0.8rem;">${esc(r.improvement_summary)}</td>
+              </tr>
+            `;
+          }).join("");
+        }
+      } catch (e) {
+        document.getElementById("sheetGoldenBody").innerHTML = `<tr><td colspan="8">Failed to load Golden Set evaluation: ${esc(e)}</td></tr>`;
+      }
+    }
+
+    async function loadData(refresh = false) {
+      const btn = document.getElementById("refreshBtn");
+      btn.disabled = true;
+      btn.textContent = refresh ? "Collecting All Sources..." : "Loading...";
+      try {
+        const res = await fetch(`/api/urban-company/analysis?lightweight=1${refresh ? "&refresh=1" : ""}`);
+        analysisData = await res.json();
+        renderDashboard(analysisData);
+      } catch (e) {
+        document.getElementById("questionsList").innerHTML = `<div class="loading">Failed to load data: ${esc(e)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Refresh Multi-Source Data";
+      }
+    }
+
+    function renderDashboard(d) {
+      const m = d.overall_metrics;
+      document.getElementById("kpiTotal").textContent = d.total_reviews;
+      document.getElementById("kpiSources").textContent = `${Object.keys(d.sources || {}).length} distinct channels`;
+      document.getElementById("kpiAvg").textContent = `${m.avg_rating} ★`;
+      document.getElementById("kpiPos").textContent = `${m.positive_pct}%`;
+      document.getElementById("kpiPosSub").textContent = `${m.positive_count} records`;
+      document.getElementById("kpiNeg").textContent = `${m.negative_pct}%`;
+      document.getElementById("kpiNegSub").textContent = `${m.negative_count} records`;
+
+      // Source group pills
+      const sg = d.source_groups || {};
+      document.getElementById("sourceStrip").innerHTML = Object.entries(sg).map(([name, cnt]) =>
+        `<span class="source-pill" onclick="exploreSourceGroup('${esc(name)}')">${esc(name)}: <strong>${cnt}</strong></span>`
+      ).join("");
+
+      // Presets for RAG
+      document.getElementById("ragPresets").innerHTML = d.questions.map(q =>
+        `<button class="btn" style="font-size:0.78rem;padding:5px 10px;" onclick="setRagQuestion('${esc(q.title)}')">${esc(q.id)}: ${esc(q.short)}</button>`
+      ).join("");
+
+      // Executive Overview (#1 Top Problem + Why + Proof + Top 10 Problems)
+      const eo = d.executive_overview || {};
+      const topP = eo.top_problem;
+      const top10 = eo.top_10_problems || [];
+      const eoEl = document.getElementById("questionsExecutiveOverview");
+      if (eoEl) {
+        if (topP) {
+          const proofCards = (topP.proof_quotes || []).map(pq => `
+            <div class="quote-card" style="background:#fff;border:1px solid #fecaca;">
+              <div class="quote-top">
+                <span style="color:#dc2626;"><strong>${"★".repeat(pq.rating)}${"☆".repeat(5 - pq.rating)}</strong> · ${esc(pq.source)}</span>
+                <span>${esc(pq.date)}</span>
+              </div>
+              <div class="quote-text">"${esc(pq.text)}"</div>
+              <div class="quote-tags" style="justify-content:space-between;align-items:center;">
+                <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                  ${(pq.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t)}</span>`).join("")}
+                </div>
+                ${pq.source_url ? `<a href="${esc(pq.source_url)}" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem;font-weight:600;color:var(--accent);text-decoration:none;">View Proof ↗</a>` : ""}
+              </div>
+            </div>
+          `).join("");
+
+          const top10Rows = top10.map(p => `
+            <tr>
+              <td style="width:52px;text-align:center;"><strong>#${p.rank}</strong></td>
+              <td style="min-width:190px;">
+                <div style="font-weight:700;color:var(--text);">${esc(p.id)}: ${esc(p.name)}</div>
+                <div style="font-size:0.75rem;color:var(--muted);margin-top:2px;">${(p.top_tags || []).slice(0, 3).map(t => esc(t)).join(" · ")}</div>
+              </td>
+              <td style="white-space:nowrap;">
+                <strong style="color:#dc2626;">${p.neg_count}</strong> <span style="font-size:0.78rem;color:var(--muted);">/ ${p.count} (${p.neg_pct}%)</span>
+              </td>
+              <td style="white-space:nowrap;">
+                <span class="pill ${p.avg_rating <= 2.5 ? "pill-neg" : "pill-neu"}">${p.avg_rating} ★</span>
+              </td>
+              <td style="font-size:0.82rem;line-height:1.45;min-width:230px;">
+                <div style="font-weight:700;color:#111827;margin-bottom:3px;">${esc(p.discovered_problem || "")}</div>
+                <div style="color:var(--muted);">${esc(p.why)}</div>
+              </td>
+              <td style="font-size:0.82rem;line-height:1.45;min-width:210px;background:#f8fafc;">
+                <span style="color:#1e40af;font-weight:600;">${esc(p.customer_side_solution || "")}</span>
+              </td>
+              <td style="font-size:0.8rem;line-height:1.4;min-width:240px;">
+                ${p.proof_quote ? `
+                  <div style="color:var(--muted);font-size:0.74rem;margin-bottom:2px;">${"★".repeat(p.proof_quote.rating)} · ${esc(p.proof_quote.source)}</div>
+                  <div>"${esc((p.proof_quote.text || "").slice(0, 160))}${(p.proof_quote.text || "").length > 160 ? "..." : ""}"</div>
+                  ${p.proof_quote.source_url ? `<a href="${esc(p.proof_quote.source_url)}" target="_blank" rel="noopener noreferrer" style="font-size:0.74rem;font-weight:600;color:var(--accent);text-decoration:none;">View Source ↗</a>` : ""}
+                ` : "—"}
+              </td>
+            </tr>
+          `).join("");
+
+          const topNegTag = eo.top_negative_tag;
+          const topNegTags = eo.top_negative_tags || [];
+          const negTagsHtml = topNegTag ? `
+            <div style="background:#fff;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;margin-bottom:12px;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                <div style="font-size:0.86rem;">
+                  <strong style="color:#dc2626;">#1 Most Negative Tag:</strong>
+                  <span class="tag" style="background:#fee2e2;color:#991b1b;font-weight:700;">${esc(topNegTag.tag)}</span>
+                  <span style="color:var(--muted);font-size:0.82rem;">(${topNegTag.neg_count} negative reviews · ${topNegTag.neg_pct}% negative · ${esc(topNegTag.theme_id)})</span>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:0.78rem;color:var(--muted);">
+                <span>Top Negative Tags:</span>
+                ${topNegTags.map(t => `<span class="tag">${esc(t.tag)} · ${t.neg_count} neg (${t.neg_pct}%)</span>`).join("")}
+              </div>
+            </div>
+          ` : "";
+
+          eoEl.innerHTML = `
+            <div class="panel" style="border-left:5px solid #dc2626;background:linear-gradient(135deg,#fff5f5 0%,#ffffff 100%);margin-bottom:16px;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;">
+                <div>
+                  <div style="font-size:0.76rem;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:#dc2626;">Executive Overview · #1 Top Customer Problem (Highest % Negative Reviews)</div>
+                  <h2 style="margin:4px 0 0;font-size:1.2rem;">${esc(topP.id)}: ${esc(topP.name)}</h2>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <span class="pill pill-neg">${topP.neg_pct}% negative (${topP.neg_count} / ${topP.count})</span>
+                  <span class="pill pill-neu">${topP.avg_rating} ★ Avg</span>
+                </div>
+              </div>
+              <div style="font-size:0.9rem;line-height:1.55;margin-bottom:10px;">
+                <div style="margin-bottom:6px;padding:6px 10px;background:#fef3c7;border-radius:8px;font-size:0.8rem;color:#92400e;">
+                  <strong>Constraint Scope:</strong> Discovered from customer feedback · Solutions are strictly <strong>customer-side</strong> (no discounts, coupons, memberships, pricing changes, or partner pay/management changes).
+                </div>
+                <div><strong>Discovered Problem:</strong> ${esc(topP.discovered_problem || "")}</div>
+                <div style="margin-top:4px;"><strong>Data Evidence:</strong> ${esc(topP.why)}</div>
+                <div style="margin-top:6px;padding:8px 10px;background:#eff6ff;border-radius:8px;border:1px solid #bfdbfe;">
+                  <strong style="color:#1d4ed8;">Customer-Side Solution:</strong> ${esc(topP.customer_side_solution || "")}
+                </div>
+                ${topP.cross_category_path ? `<div style="margin-top:6px;font-size:0.84rem;color:var(--muted);"><strong>Retention Impact:</strong> ${esc(topP.cross_category_path)}</div>` : ""}
+              </div>
+              ${negTagsHtml}
+              <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;color:var(--muted);margin-bottom:8px;">Verified Customer Proof (1–2★ Verbatim Quotes)</div>
+              <div class="quotes-grid">${proofCards}</div>
+            </div>
+
+            <div class="panel" style="margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                <div>
+                  <h3 style="margin:0;font-size:1.05rem;">Top 10 Customer Problems Overview</h3>
+                  <div style="font-size:0.82rem;color:var(--muted);">Ranked by negative review percentage (% negative) across ${eo.total_filtered || d.total_reviews} filtered clean records, with root-cause summary &amp; proof.</div>
+                </div>
+              </div>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Problem Theme</th>
+                      <th>Negative Volume</th>
+                      <th>Avg Rating</th>
+                      <th>Discovered Problem &amp; Evidence</th>
+                      <th>Customer-Side Solution</th>
+                      <th>Customer Proof</th>
+                    </tr>
+                  </thead>
+                  <tbody>${top10Rows}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        } else {
+          eoEl.innerHTML = "";
+        }
+      }
+
+      // Questions
+      const qHtml = d.questions.map((q, idx) => {
+        const s = q.sentiment_split;
+        const tot = Math.max(1, s.positive + s.neutral + s.negative);
+        const sa = q.structured_answer;
+        const summaryHtml = sa ? `
+          <div class="q-summary" style="line-height:1.55;display:grid;gap:8px;">
+            <div style="font-weight:700;color:var(--accent);font-size:0.8rem;text-transform:uppercase;letter-spacing:0.03em;">Plain-English Explanation</div>
+            <div><strong>Direct Answer:</strong> ${esc(sa.direct_answer)}</div>
+            <div><strong>Why It Happens:</strong> ${esc(sa.why_it_happens)}</div>
+            <div style="font-size:0.84rem;color:var(--muted);"><strong>Key Numbers:</strong> ${esc(sa.key_numbers)}</div>
+            <div style="background:#eef2ff;padding:8px 10px;border-radius:8px;font-size:0.85rem;"><strong>In-Scope UX Takeaway:</strong> ${esc(sa.in_scope_takeaway)}</div>
+          </div>
+        ` : `
+          <div class="q-summary" style="white-space:pre-line;line-height:1.6;">
+            <div style="font-weight:700;color:var(--accent);margin-bottom:4px;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.03em;">Content Overview &amp; Synthesized Answer</div>
+            ${esc(q.answer_overview || q.empirical_summary)}
+          </div>
+        `;
+        const quotesHtml = q.quotes.map(qt => `
+          <div class="quote-card">
+            <div class="quote-top">
+              <span><strong>${"★".repeat(qt.rating)}${"☆".repeat(5 - qt.rating)}</strong> · ${esc(qt.source)}</span>
+              <span>${esc(qt.date)}</span>
+            </div>
+            <div class="quote-text">"${esc(qt.text)}"</div>
+            <div class="quote-tags" style="justify-content:space-between;align-items:center;">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                ${(qt.categories || []).map(c => `<span class="tag">${esc(c)}</span>`).join("")}
+              </div>
+              ${qt.source_url ? `<a href="${esc(qt.source_url)}" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem;font-weight:600;color:var(--accent);text-decoration:none;">View Source ↗</a>` : ""}
+            </div>
+          </div>
+        `).join("");
+
+        return `
+          <div class="q-card ${idx === 0 ? "open" : ""}" id="card-${q.id}">
+            <div class="q-head" onclick="document.getElementById('card-${q.id}').classList.toggle('open')">
+              <div>
+                <span class="q-badge">${esc(q.id)}</span>
+                <span class="q-title">${esc(q.title)}</span>
+              </div>
+              <div class="q-meta">
+                <span>${q.matched_count} records (${q.coverage_pct}%)</span>
+                <span class="pill ${q.avg_rating >= 3.5 ? "pill-pos" : (q.avg_rating <= 2.5 ? "pill-neg" : "pill-neu")}">${q.avg_rating} ★</span>
+              </div>
+            </div>
+            <div class="q-body">
+              ${summaryHtml}
+              <div class="bar-wrap">
+                <div class="bar-pos" style="width:${(s.positive / tot) * 100}%"></div>
+                <div class="bar-neu" style="width:${(s.neutral / tot) * 100}%"></div>
+                <div class="bar-neg" style="width:${(s.negative / tot) * 100}%"></div>
+              </div>
+              <div class="themes">${q.key_themes.map(t => `<span class="theme-chip">${esc(t)}</span>`).join("")}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                <strong style="font-size:0.86rem;">Verbatim Multi-Source Evidence</strong>
+                <button class="btn" style="padding:4px 10px;font-size:0.78rem;" onclick="exploreQuestion('${q.id}')">Filter all ${q.matched_count} in Explorer →</button>
+              </div>
+              <div class="quotes-grid">${quotesHtml}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("questionsList").innerHTML = qHtml;
+
+      document.getElementById("catTableBody").innerHTML = d.categories_summary.map(c => `
+        <tr><td><strong>${esc(c.category)}</strong></td><td>${c.count}</td><td>${c.avg_rating} ★</td><td style="color:var(--pos)">${c.positive_pct}%</td><td style="color:var(--neg)">${c.negative_pct}%</td></tr>
+      `).join("");
+
+      document.getElementById("cityTableBody").innerHTML = (d.cities_summary.length ? d.cities_summary : [{ city: "No explicit city mentions", count: 0, avg_rating: "-" }]).map(c => `
+        <tr><td><strong>${esc(c.city)}</strong></td><td>${c.count}</td><td>${c.avg_rating} ★</td></tr>
+      `).join("");
+
+      // Negative Reviews by Theme Infographic
+      const thSortedNeg = [...(d.themes_summary || [])].sort((a, b) => (b.neg_count || 0) - (a.neg_count || 0));
+      const maxNeg = Math.max(1, ...(thSortedNeg.map(t => t.neg_count || 0)));
+      const topNegVol = thSortedNeg[0];
+      const topNegPct = [...thSortedNeg].filter(t => t.count >= 15).sort((a, b) => (b.neg_pct || 0) - (a.neg_pct || 0))[0] || topNegVol;
+      const topPosTheme = [...thSortedNeg].filter(t => t.count >= 15).sort((a, b) => (b.pos_pct || 0) - (a.pos_pct || 0))[0] || topNegVol;
+
+      if (topNegVol) {
+        document.getElementById("themeNegCallouts").innerHTML = `
+          <div class="kpi" style="border-left:4px solid var(--neg);background:var(--neg-soft);">
+            <div class="kpi-label" style="color:#991b1b;">#1 Most Negative Reviews (Volume)</div>
+            <div class="kpi-val" style="font-size:1.25rem;color:#b91c1c;">${esc(topNegVol.id)}: ${topNegVol.neg_count} negative</div>
+            <div class="kpi-sub">${esc(topNegVol.name)} (${topNegVol.neg_pct}% neg · ${topNegVol.avg_rating}★)</div>
+          </div>
+          <div class="kpi" style="border-left:4px solid var(--neu);background:var(--neu-soft);">
+            <div class="kpi-label" style="color:#92400e;">Highest Negative Share (%)</div>
+            <div class="kpi-val" style="font-size:1.25rem;color:#b45309;">${esc(topNegPct.id)}: ${topNegPct.neg_pct}% neg</div>
+            <div class="kpi-sub">${esc(topNegPct.name)} (${topNegPct.neg_count} of ${topNegPct.count})</div>
+          </div>
+          <div class="kpi" style="border-left:4px solid var(--pos);background:var(--pos-soft);">
+            <div class="kpi-label" style="color:#065f46;">Most Positive Theme</div>
+            <div class="kpi-val" style="font-size:1.25rem;color:#047857;">${esc(topPosTheme.id)}: ${topPosTheme.pos_pct}% pos</div>
+            <div class="kpi-sub">${esc(topPosTheme.name)} (${topPosTheme.avg_rating}★)</div>
+          </div>
+        `;
+      }
+
+      document.getElementById("themeNegInfographic").innerHTML = thSortedNeg.map((t, idx) => {
+        const volWidth = Math.round(((t.neg_count || 0) / maxNeg) * 100);
+        const tot = Math.max(1, t.count || 1);
+        const negW = ((t.neg_count || 0) / tot) * 100;
+        const neuW = ((t.neu_count || 0) / tot) * 100;
+        const posW = ((t.pos_count || 0) / tot) * 100;
+        return `
+          <div onclick="exploreTheme('${esc(t.id)}')" style="cursor:pointer;border:1px solid var(--border);border-radius:10px;padding:11px 14px;background:#fff;transition:border-color .15s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-weight:700;font-size:0.78rem;color:var(--muted);min-width:22px;">#${idx + 1}</span>
+                <span class="q-badge" style="${idx < 3 ? 'background:var(--neg-soft);color:#b91c1c;' : ''}">${esc(t.id)}</span>
+                <strong style="font-size:0.9rem;">${esc(t.name)}</strong>
+              </div>
+              <div style="font-size:0.82rem;display:flex;gap:10px;align-items:center;">
+                <span style="color:#b91c1c;font-weight:700;">${t.neg_count} neg (${t.neg_pct}%)</span>
+                <span style="color:var(--muted);">/ ${t.count} total · ${t.avg_rating}★</span>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 140px;gap:10px;align-items:center;">
+              <div style="height:10px;background:#f1f5f9;border-radius:999px;overflow:hidden;">
+                <div style="width:${volWidth}%;height:100%;background:linear-gradient(90deg,#ef4444,#dc2626);border-radius:999px;"></div>
+              </div>
+              <div style="height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;display:flex;" title="Neg: ${t.neg_count} | Neu: ${t.neu_count} | Pos: ${t.pos_count}">
+                <div style="width:${negW}%;background:var(--neg);"></div>
+                <div style="width:${neuW}%;background:var(--neu);"></div>
+                <div style="width:${posW}%;background:var(--pos);"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Engine Evolution & Business Constraints
+      const evo = d.engine_evolution || {};
+      document.getElementById("evolutionTableBody").innerHTML = (evo.stages || []).map(st => `
+        <tr>
+          <td><strong>${esc(st.stage)}</strong></td>
+          <td><strong>${st.count}</strong></td>
+          <td><span class="pill ${st.delta.startsWith("+") || st.delta === "Audited" ? "pill-pos" : "pill-neg"}">${esc(st.delta)}</span></td>
+          <td style="font-size:0.84rem;color:var(--muted);">${esc(st.description)}</td>
+        </tr>
+      `).join("");
+      document.getElementById("businessRulesList").innerHTML = (evo.business_answer_rules || []).map(rule => `
+        <div class="q-summary" style="margin-bottom:0;font-size:0.86rem;">${esc(rule)}</div>
+      `).join("");
+
+      // Populate Theme Filter & Themes Table
+      const thList = d.themes_summary || [];
+      const tf = document.getElementById("themeFilter");
+      tf.innerHTML = `<option value="">All 16 Selected Themes (THM-01–16)</option>` + thList.map(t =>
+        `<option value="${esc(t.id)}">${esc(t.id)}: ${esc(t.name)} (${t.count})</option>`
+      ).join("");
+      document.getElementById("themesTableBody").innerHTML = thList.map(t => `
+        <tr style="cursor:pointer;" onclick="exploreTheme('${esc(t.id)}')">
+          <td><span class="q-badge">${esc(t.id)}</span></td>
+          <td style="font-size:0.8rem;color:var(--muted);">${esc(t.outcome)}</td>
+          <td><strong>${esc(t.name)}</strong></td>
+          <td style="font-size:0.78rem;color:var(--muted);max-width:260px;">${esc(t.sheet_tags)}</td>
+          <td><strong>${t.count}</strong></td>
+          <td>${t.avg_rating} ★</td>
+        </tr>
+      `).join("");
+    }
+
+    function exploreTheme(tid) {
+      document.getElementById("themeFilter").value = tid;
+      switchTab("explorer", document.querySelectorAll(".tab-btn")[2]);
+      runSearch();
+    }
+
+    function exploreQuestion(qid) {
+      document.getElementById("qFilter").value = qid;
+      switchTab("explorer", document.querySelectorAll(".tab-btn")[2]);
+      runSearch();
+    }
+
+    function exploreSourceGroup(sg) {
+      document.getElementById("srcFilter").value = sg;
+      switchTab("explorer", document.querySelectorAll(".tab-btn")[2]);
+      runSearch();
+    }
+
+    function debouncedSearch() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(runSearch, 250);
+    }
+
+    async function runSearch() {
+      const q = document.getElementById("searchInput").value;
+      const source_group = document.getElementById("srcFilter").value;
+      const question = document.getElementById("qFilter").value;
+      const category = document.getElementById("catFilter").value;
+      const sentiment = document.getElementById("sentFilter").value;
+      const pricing_mode = document.getElementById("pricingFilter").value;
+      const theme = document.getElementById("themeFilter").value;
+      const params = new URLSearchParams({ q, source_group, question, category, sentiment, pricing_mode, theme, limit: "80" });
+      const res = await fetch(`/api/urban-company/search?${params.toString()}`);
+      const data = await res.json();
+      document.getElementById("explorerCount").textContent = `Showing ${data.reviews.length} of ${data.total_matched} matching records`;
+      document.getElementById("explorerResults").innerHTML = data.reviews.map(r => `
+        <div class="quote-card">
+          <div class="quote-top">
+            <span><strong>${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</strong> · ${esc(r.source)}</span>
+            <span>${esc(r.date)}</span>
+          </div>
+          <div class="quote-text">"${esc(r.text)}"</div>
+          <div class="quote-tags" style="justify-content:space-between;align-items:center;">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${(r.themes || []).map(tid => `<span class="tag" style="background:var(--pos-soft);color:#047857;font-weight:600;">${esc(tid)}</span>`).join("")}
+              ${(r.matched_questions || []).map(mq => `<span class="tag" style="background:var(--accent-soft);color:var(--accent);font-weight:600;">${esc(mq)}</span>`).join("")}
+              ${(r.categories || []).map(c => `<span class="tag">${esc(c)}</span>`).join("")}
+              ${(r.theme_tags || []).map(tg => `<span class="tag" style="background:#f8fafc;border:1px solid var(--border);">#${esc(tg)}</span>`).join("")}
+            </div>
+            ${r.source_url ? `<a href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem;font-weight:600;color:var(--accent);text-decoration:none;white-space:nowrap;">View Source ↗</a>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function setRagQuestion(q) {
+      document.getElementById("ragInput").value = q;
+      askRag();
+    }
+
+    async function askRag() {
+      const q = document.getElementById("ragInput").value.trim();
+      if (!q) return;
+      const btn = document.getElementById("ragBtn");
+      btn.disabled = true;
+      btn.textContent = "Synthesizing...";
+      document.getElementById("ragOutput").innerHTML = `<div class="loading">Retrieving multi-source evidence & synthesizing with Gemini...</div>`;
+      try {
+        const res = await fetch("/api/urban-company/rag-query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: q }),
+        });
+        const data = await res.json();
+        const cites = (data.citations || []).map(c => `
+          <div class="quote-card">
+            <div class="quote-top"><span><strong>[${esc(c.id)}]</strong> ${esc(c.source)}</span><span>${c.rating} ★</span></div>
+            <div class="quote-text">"${esc(c.text)}"</div>
+            ${c.source_url ? `<div style="margin-top:6px;font-size:0.76rem;"><a href="${esc(c.source_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;text-decoration:none;">View Source ↗</a></div>` : ""}
+          </div>
+        `).join("");
+        document.getElementById("ragOutput").innerHTML = `
+          <div style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;">Model: <strong>${esc(data.model)}</strong></div>
+          <div class="rag-answer">${esc(data.answer)}</div>
+          <strong style="font-size:0.86rem;">Cited Sources</strong>
+          <div class="quotes-grid">${cites}</div>
+        `;
+      } catch (e) {
+        document.getElementById("ragOutput").innerHTML = `<div class="loading">Error: ${esc(e)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Analyze with Gemini";
+      }
+    }
+
+    loadData(false);
+    loadGoldenSet(false);
+  </script>
+</body>
+
+</html>

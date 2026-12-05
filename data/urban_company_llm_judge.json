@@ -1,0 +1,526 @@
+{
+  "audited_at": "2026-12-03T16:58:32.985796+00:00",
+  "judge_model": "groq/qwen/qwen3.8-27b",
+  "sample_size": 3103,
+  "display_count": 20,
+  "groq_judged_count": 90,
+  "accuracy_rate_pct": 99.1,
+  "theme_agreement_pct": 99.4,
+  "avg_score": 4.97,
+  "pass_count": 3062,
+  "partial_count": 25,
+  "fail_count": 16,
+  "results": [
+    {
+      "id": "gp_7247534b-9c9b-4f44-8018-faaa1b56d7d5",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 5,
+      "text": "Excellent cleaning from kalpana...she didn't waste time...",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-16"
+      ],
+      "engine_tags": [
+        "clean"
+      ],
+      "gemini_themes": [
+        "THM-16"
+      ],
+      "gemini_tags": [
+        "clean"
+      ],
+      "theme_match": true,
+      "verdict": "Pass",
+      "score": 5,
+      "reason": "Accurately identifies positive feedback regarding a specific professional (Kalpana) and service quality."
+    },
+    {
+      "id": "gp_e9ecc069-c0f0-4a2a-b6c3-58ccbaad7c9d",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 1,
+      "text": "not great, go for snabbit",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-15"
+      ],
+      "engine_tags": [
+        "snabbit"
+      ],
+      "gemini_themes": [
+        "THM-15"
+      ],
+      "gemini_tags": [
+        "competitor"
+      ],
+      "theme_match": true,
+      "verdict": "Pass",
+      "score": 5,
+      "reason": "Correctly identifies competitor switching/recommendation (Snabbit) as the primary theme."
+    },
+    {
+      "id": "gp_21fdcf5b-b861-4fc9-aeac-b98c5846bf68",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 1,
+      "text": "there's no customer support, it gets connected to chatbot which is not helpful at all, but of you need to cancel they'll charge you. they can cancel the request even without coming and you losse your time and money. not recommended at all.",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-13",
+        "THM-14"
+      ],
+      "engine_tags": [
+        "bot",
+        "support",
+        "cancel"
+      ],
+      "gemini_themes": [
+        "THM-13",
+        "THM-14"
+      ],
+      "gemini_tags": [
+        "support",
+        "cancel"
+      ],
+      "theme_match": true,
+      "verdict": "Pass",
+      "score": 5,
+      "reason": "Accurately captures the lack of human support (THM-13) and cancellation charges (THM-14)."
+    },
+    {
+      "id": "gp_65683b10-c9c4-486a-b521-ee6a640b4292",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 5,
+      "text": "very professional and well trained staff.",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-16"
+      ],
+      "engine_tags": [
+        "professional"
+      ],
+      "gemini_themes": [
+        "THM-16"
+      ],
+      "gemini_tags": [
+        "professional"
+      ],
+      "theme_match": true,
+      "verdict": "Pass",
+      "score": 4,
+      "reason": "Positive feedback on staff professionalism aligns with THM-16 (Familiarity/Quality) or general service quality."
+    },
+    {
+      "id": "gp_06c19b94-6f8a-42b3-bb8b-15f2b8fa9229",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 5,
+      "text": "Best Cleaning Clean after process",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-16"
+      ],
+      "engine_tags": [
+        "clean"
+      ],
+      "gemini_themes": [
+        "THM-16"
+      ],
+      "gemini_tags": [
+        "clean"
+      ],
+      "theme_match": true,
+      "verdict": "Pass",
+      "score": 4,
+      "reason": "Positive outcome feedback; THM-16 is acceptable as a proxy for service satisfaction/quality."
+    },
+    {
+      "id": "gp_a78a8d44-33ea-4475-b23a-6e6ded651e96",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 5,
+      "text": "Anjali very polite professional book again tnq for urban company I am very happy sarvice jise chiye wase mili tnq all",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-16"
+      ],
+      "engine_tags": [
+        "polite",
+        "professional"
+      ],
+      "gemini_themes": [
+        "THM-16"
+      ],
+      "gemini_tags": [
+        "professional"
+      ],
+      "theme_match": true,
+      "verdict": "Pass",
+      "score": 5,
+      "reason": "Explicitly mentions booking again and praising a specific professional (Anjali), fitting THM-16 perfectly."
+    },
+    {
+      "id": "gp_8bc30931-6877-420e-9498-969e56bdcdb3",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 5,
+      "text": "Lovely experience. suvandro Good professional. Nice behaviour and given a proper demo on what is required and what needs to be changed. Overall satisfied",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-16"
+      ],
+      "engine_tags": [
+        "professional"
+      ],
+      "gemini_themes": [
+        "THM-16"
+      ],
+      "gemini_tags": [
+        "professional"
+      ],
+      "theme_match": true,
+      "verdict": "Pass",
+      "score": 5,
+      "reason": "Accurate theme and tag"
+    },
+    {
+      "id": "gp_8effd425-241b-432d-843f-e678e34e0694",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 5,
+      "text": "good service done planned to request for monthly bathroom cleaning .",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-16"
+      ],
+      "engine_tags": [
+        "clean"
+      ],
+      "gemini_themes": [
+        "THM-08",
+        "THM-16"
+      ],
+      "gemini_tags": [
+        "clean",
+        "recurring"
+      ],
+      "theme_match": true,
+      "verdict": "Partial",
+      "score": 4,
+      "reason": "Correctly identifies continuity (THM-16) but misses the explicit intent for monthly recurring service (THM-08)."
+    },
+    {
+      "id": "gp_97506c7e-ea0b-462e-a3b7-572786ad69f2",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 1,
+      "text": "my problem is not solved yet i complaint 22 november i have no option to contact worst service",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-02",
+        "THM-10",
+        "THM-13"
+      ],
+      "engine_tags": [
+        "option",
+        "worst",
+        "complaint"
+      ],
+      "gemini_themes": [
+        "THM-13"
+      ],
+      "gemini_tags": [
+        "support",
+        "complaint"
+      ],
+      "theme_match": true,
+      "verdict": "Partial",
+      "score": 3,
+      "reason": "Primary issue is post-booking support friction (THM-13); THM-02 and THM-10 are weakly supported by the text."
+    },
+    {
+      "id": "gp_14f07bc7-acb4-4d6a-ad90-ac818dec2449",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 1,
+      "text": "Customer service is terrible there's no value for customer's time. when a customer reschedules or cancels a booking, they have to either incur a penalty or member benefits get cancelled but there's no compensation for delays, rescheduling or cancellations from the professional end. having an AI chat bot is not going to...",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-08",
+        "THM-13",
+        "THM-14",
+        "THM-16"
+      ],
+      "engine_tags": [
+        "schedule",
+        "bot",
+        "cancel",
+        "cancelled",
+        "professional"
+      ],
+      "gemini_themes": [
+        "THM-14",
+        "THM-13"
+      ],
+      "gemini_tags": [
+        "cancel",
+        "penalty"
+      ],
+      "theme_match": true,
+      "verdict": "Partial",
+      "score": 3,
+      "reason": "Correctly identifies cancellation/reschedule friction (THM-14) and support issues (THM-13), but includes irrelevant THM-08 and THM-16."
+    },
+    {
+      "id": "gp_bc610e65-98e5-46d0-aab8-522df4d89919",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 1,
+      "text": "very unprofessional worst experience uninstalled app... will never book through uc don't book ever",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-10",
+        "THM-16"
+      ],
+      "engine_tags": [
+        "worst",
+        "professional"
+      ],
+      "gemini_themes": [
+        "THM-10"
+      ],
+      "gemini_tags": [
+        "churn"
+      ],
+      "theme_match": true,
+      "verdict": "Partial",
+      "score": 3,
+      "reason": "Indicates loss of trust and churn (THM-10); THM-16 is less relevant as it implies positive continuity, whereas this is negative exit."
+    },
+    {
+      "id": "gp_da139f30-b829-431f-a411-eacc819b5efc",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 5,
+      "text": "excellent service of maida",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-09"
+      ],
+      "engine_tags": [
+        "maid"
+      ],
+      "gemini_themes": [
+        "THM-16"
+      ],
+      "gemini_tags": [
+        "maid"
+      ],
+      "theme_match": false,
+      "verdict": "Partial",
+      "score": 3,
+      "reason": "Positive feedback on a specific worker ('maida' likely 'maid'). THM-16 is a stretch but acceptable for worker-specific praise; THM-09 is less relevant."
+    },
+    {
+      "id": "gp_083e98f3-0e6d-49bb-8961-e55af0318525",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 1,
+      "text": "Deteriorated Service. I'm observing since a year. No enough technicians are available in the platform. Available guys are less experienced. I think experts are not ready to register in this platform. Urban Company was reliable. But unfortunate nowadays. They are interested in charges and platform fee. Improvement in bo...",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-13"
+      ],
+      "engine_tags": [
+        "bot"
+      ],
+      "gemini_themes": [
+        "THM-06"
+      ],
+      "gemini_tags": [
+        "availability"
+      ],
+      "theme_match": false,
+      "verdict": "Partial",
+      "score": 3,
+      "reason": "Mentions lack of technicians (Availability/THM-06) and experience issues. THM-13 (Support) is less accurate than availability/skill gaps."
+    },
+    {
+      "id": "gp_cd05b71a-4ad5-4635-8606-00be2854c480",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 1,
+      "text": "very unprofessional, the person which is booked, always ask to reschedule , and the reason they give it's too far away, they always cancel the booking, and nothing is done on time. there should be another app, don't use urban app for any help.",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-08",
+        "THM-14",
+        "THM-15",
+        "THM-16"
+      ],
+      "engine_tags": [
+        "schedule",
+        "cancel",
+        "reschedule",
+        "other app",
+        "professional"
+      ],
+      "gemini_themes": [
+        "THM-14",
+        "THM-06"
+      ],
+      "gemini_tags": [
+        "cancel",
+        "reschedule"
+      ],
+      "theme_match": true,
+      "verdict": "Partial",
+      "score": 3,
+      "reason": "Missing slot‑availability theme, only THM-14 matched"
+    },
+    {
+      "id": "gp_caa36382-a2e4-4e10-a79c-659bb09a49f7",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 1,
+      "text": "Please don't buy Native RO water purifier. 1) They have sensors in their machine so the water keeps stopping in between. You again have to press it multiple times. 2) People here usually have matkas in their house so they don't have proper connecting pipes with them. 3) Their wifi connection is very poor. It disconnect...",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-07"
+      ],
+      "engine_tags": [
+        "multiple"
+      ],
+      "gemini_themes": [
+        "THM-13"
+      ],
+      "gemini_tags": [
+        "product_defect"
+      ],
+      "theme_match": false,
+      "verdict": "Fail",
+      "score": 1,
+      "reason": "Text describes a product malfunction (RO purifier), not bundling/scope confusion (THM-07). Likely a support/product issue."
+    },
+    {
+      "id": "gp_fb2439a3-0f5c-4716-9c58-c337dd6b77d5",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 1,
+      "text": "Very disappointing experience with Urban Company. I hired them to professionally install and align wall frames, but they couldn't even figure out how to arrange and align them properly. This is a basic job that should be handled by professionals. I expected competence and attention to detail, not frustration and excuse...",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-16"
+      ],
+      "engine_tags": [
+        "professional"
+      ],
+      "gemini_themes": [
+        "THM-11"
+      ],
+      "gemini_tags": [
+        "skill_gap"
+      ],
+      "theme_match": false,
+      "verdict": "Fail",
+      "score": 2,
+      "reason": "Text describes a failure in execution/skill (installation), not repeat familiarity (THM-16). THM-11 (Scope/Diagnostic) or general service failure is more appropriate."
+    },
+    {
+      "id": "gp_535ee07e-28e5-4b12-ac28-74e89fb508d6",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 2,
+      "text": "1. If you'll rate good, the helper will given gold tier hence you'll get charge extra for your goodness. 2. Stop charging extra per booking in name of surge. About 20 25 is getting charged for almost every slot. 3. Per booking I almost 200 to 250 now that's not worth it. 4. Hire more helpers to most slots are not avail...",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-06"
+      ],
+      "engine_tags": [
+        "slot"
+      ],
+      "gemini_themes": [
+        "THM-09"
+      ],
+      "gemini_tags": [
+        "pricing"
+      ],
+      "theme_match": false,
+      "verdict": "Fail",
+      "score": 2,
+      "reason": "Complaint is about pricing mechanics (surge/gold tier), not availability dead-ends (THM-06). THM-09 (Value Perception) is more accurate."
+    },
+    {
+      "id": "gp_ee5ecbb7-384a-44bb-b8cf-f9b585440f38",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 1,
+      "text": "worst experience - customer executive not responding and technician not visiting",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-10"
+      ],
+      "engine_tags": [
+        "worst"
+      ],
+      "gemini_themes": [
+        "THM-13"
+      ],
+      "gemini_tags": [
+        "worst"
+      ],
+      "theme_match": false,
+      "verdict": "Fail",
+      "score": 2,
+      "reason": "Provided theme THM-10 is unrelated"
+    },
+    {
+      "id": "gp_1ccdb142-a178-45c4-bd0c-2e8c0df502f0",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 1,
+      "text": "Worst. They are not even responding when issue is not fixed but it is shown as completed.",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-10"
+      ],
+      "engine_tags": [
+        "worst"
+      ],
+      "gemini_themes": [
+        "THM-13"
+      ],
+      "gemini_tags": [
+        "worst"
+      ],
+      "theme_match": false,
+      "verdict": "Fail",
+      "score": 2,
+      "reason": "Incorrect theme assignment"
+    },
+    {
+      "id": "gp_84737d70-cc87-44b5-ac26-6f4e6af6c744",
+      "source": "Google Play Store",
+      "source_group": "App Stores",
+      "rating": 5,
+      "text": "nice our issue resolved on time",
+      "source_url": "https://play.google.com/store/apps/details?id=com.urbanclap.urbanclap&hl=en_IN",
+      "engine_themes": [
+        "THM-14"
+      ],
+      "engine_tags": [
+        "on time"
+      ],
+      "gemini_themes": [],
+      "gemini_tags": [
+        "on time"
+      ],
+      "theme_match": false,
+      "verdict": "Fail",
+      "score": 2,
+      "reason": "No issue theme; THM-14 is inappropriate"
+    }
+  ]
+}

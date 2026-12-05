@@ -1,0 +1,27 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{data/**,static/**,public/**,groww_cache.json,groww_sip_cache.json,google_sheet_export.csv}",
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.py?__vercel_subpath=api/$1"
+    },
+    {
+      "source": "/urban-company",
+      "destination": "/api/index.py?__vercel_subpath=urban-company"
+    },
+    {
+      "source": "/",
+      "destination": "/api/index.py?__vercel_subpath=urban-company"
+    },
+    {
+      "source": "/((?!api/|static/|urban-company).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
