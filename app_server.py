@@ -450,9 +450,13 @@ def _monthly_breakdown(reviews: List[Dict]) -> List[Dict]:
 # ─── Routes ──────────────────────────────────────────────────────────────────
 
 @app.route("/")
+def index():
+    return send_from_directory(str(STATIC_DIR), "urban_company_dashboard.html")
+
+
 @app.route("/engine")
 @app.route("/index.html")
-def index():
+def groww_engine_index():
     return send_from_directory(str(STATIC_DIR), "retrieval_discovery_engine.html")
 
 
