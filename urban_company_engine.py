@@ -17,6 +17,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
+import time
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,6 +32,9 @@ load_dotenv()
 DATA_DIR = Path(__file__).parent / "data"
 CACHE_FILE = DATA_DIR / "urban_company_reviews.json"
 IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+
+_MEM_LOCK = threading.Lock()
+_MEM_CACHE: Dict[str, Any] = {}
 
 
 def _read_cache_file(default_path: Path) -> Path:
@@ -651,6 +656,10 @@ def _should_exclude_by_evals(r: Dict[str, Any]) -> Tuple[bool, str]:
 
 def fetch_ai_evals_table() -> Dict[str, Any]:
     """Fetch the AI Evals Google Sheet and summarize pass/fail + applied engine improvements."""
+    with _MEM_LOCK:
+        cached_evals = _MEM_CACHE.get("evals")
+        if cached_evals and (time.time() - cached_evals["ts"]) < 300:
+            return cached_evals["data"]
     import csv
     import io
 
@@ -697,7 +706,7 @@ def fetch_ai_evals_table() -> Dict[str, Any]:
     except Exception:
         pass
 
-    return {
+    out = {
         "sheet_url": "https://docs.google.com/spreadsheets/d/1NFSG36xoN63MrShWWOTfOGFzo8oU9_f8O1SZ3FBZE78/edit?gid=98765432#gid=98765432",
         "total_evals": len(rows_out),
         "passed": passed,
@@ -714,6 +723,9 @@ def fetch_ai_evals_table() -> Dict[str, Any]:
         "rows": rows_out,
         "golden_eval": golden_eval,
     }
+    with _MEM_LOCK:
+        _MEM_CACHE["evals"] = {"ts": time.time(), "data": out}
+    return out
 
 
 # ─── 1. Google Play Store ─────────────────────────────────────────────────────
@@ -1800,6 +1812,11 @@ def _build_question_finding(
 
 def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
     """Return full multi-source content-review analysis for Urban Company."""
+    if not force_refresh:
+        with _MEM_LOCK:
+            cached_an = _MEM_CACHE.get("analysis")
+            if cached_an and (time.time() - cached_an["ts"]) < 600:
+                return cached_an["data"]
     dataset = collect_urban_company_reviews(force_refresh=force_refresh)
     raw_reviews = dataset.get("reviews", [])
 
@@ -2188,7 +2205,7 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
         "top_10_problems": top_10_problems,
     }
 
-    return {
+    return _cache_analysis_result({
         "company": "Urban Company",
         "collected_at": dataset.get("collected_at"),
         "total_reviews": total,
@@ -2213,7 +2230,13 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
         "cities_summary": cities_summary,
         "questions": questions_analysis,
         "reviews": reviews,
-    }
+    })
+
+
+def _cache_analysis_result(res: Dict[str, Any]) -> Dict[str, Any]:
+    with _MEM_LOCK:
+        _MEM_CACHE["analysis"] = {"ts": time.time(), "data": res}
+    return res
 
 
 def search_urban_company_reviews(

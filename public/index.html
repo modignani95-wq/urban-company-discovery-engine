@@ -1410,46 +1410,46 @@
       if (eoEl) {
         if (topP) {
           const proofCards = (topP.proof_quotes || []).map(pq => `
-            <div class="quote-card" style="background:#fff;border:1px solid #fecaca;">
-              <div class="quote-top">
-                <span style="color:#dc2626;"><strong>${"★".repeat(pq.rating)}${"☆".repeat(5 - pq.rating)}</strong> · ${esc(pq.source)}</span>
-                <span>${esc(pq.date)}</span>
+            <div class="quote-card" style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px;">
+              <div class="quote-top" style="margin-bottom:8px;">
+                <span style="color:#dc2626;font-size:0.8rem;"><strong>${"★".repeat(pq.rating)}${"☆".repeat(5 - pq.rating)}</strong> · ${esc(pq.source)}</span>
+                <span style="font-size:0.76rem;color:var(--muted);">${esc(pq.date)}</span>
               </div>
-              <div class="quote-text">"${esc(pq.text)}"</div>
-              <div class="quote-tags" style="justify-content:space-between;align-items:center;">
+              <div class="quote-text" style="font-size:0.86rem;line-height:1.5;color:#1f2937;">"${esc(pq.text)}"</div>
+              <div class="quote-tags" style="justify-content:space-between;align-items:center;margin-top:10px;">
                 <div style="display:flex;flex-wrap:wrap;gap:5px;">
-                  ${(pq.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t)}</span>`).join("")}
+                  ${(pq.tags || []).slice(0, 2).map(t => `<span class="tag" style="background:#f3f4f6;color:#374151;">${esc(t)}</span>`).join("")}
                 </div>
-                ${pq.source_url ? `<a href="${esc(pq.source_url)}" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem;font-weight:600;color:var(--accent);text-decoration:none;">View Proof ↗</a>` : ""}
+                ${pq.source_url ? `<a href="${esc(pq.source_url)}" target="_blank" rel="noopener noreferrer" style="font-size:0.76rem;font-weight:600;color:var(--accent);text-decoration:none;">View Proof ↗</a>` : ""}
               </div>
             </div>
           `).join("");
 
           const top10Rows = top10.map(p => `
             <tr>
-              <td style="width:52px;text-align:center;"><strong>#${p.rank}</strong></td>
-              <td style="min-width:190px;">
-                <div style="font-weight:700;color:var(--text);">${esc(p.id)}: ${esc(p.name)}</div>
-                <div style="font-size:0.75rem;color:var(--muted);margin-top:2px;">${(p.top_tags || []).slice(0, 3).map(t => esc(t)).join(" · ")}</div>
+              <td style="width:48px;text-align:center;padding:12px 8px;">
+                <span style="display:inline-block;min-width:28px;padding:3px 7px;border-radius:999px;background:${p.rank <= 3 ? "#fee2e2" : "#f3f4f6"};color:${p.rank <= 3 ? "#b91c1c" : "#374151"};font-weight:700;font-size:0.78rem;">#${p.rank}</span>
               </td>
-              <td style="white-space:nowrap;">
-                <strong style="color:#dc2626;">${p.neg_count}</strong> <span style="font-size:0.78rem;color:var(--muted);">/ ${p.count} (${p.neg_pct}%)</span>
+              <td style="min-width:190px;padding:12px 10px;">
+                <div style="font-weight:700;color:#111827;line-height:1.35;">${esc(p.id)}: ${esc(p.name)}</div>
+                <div style="font-size:0.74rem;color:var(--muted);margin-top:4px;">${(p.top_tags || []).slice(0, 2).map(t => esc(t)).join(" · ")}</div>
               </td>
-              <td style="white-space:nowrap;">
-                <span class="pill ${p.avg_rating <= 2.5 ? "pill-neg" : "pill-neu"}">${p.avg_rating} ★</span>
+              <td style="white-space:nowrap;padding:12px 10px;">
+                <div style="font-weight:700;color:#dc2626;">${p.neg_pct}% neg</div>
+                <div style="font-size:0.75rem;color:var(--muted);">${p.neg_count} / ${p.count} · ${p.avg_rating}★</div>
               </td>
-              <td style="font-size:0.82rem;line-height:1.45;min-width:230px;">
-                <div style="font-weight:700;color:#111827;margin-bottom:3px;">${esc(p.discovered_problem || "")}</div>
-                <div style="color:var(--muted);">${esc(p.why)}</div>
+              <td style="font-size:0.82rem;line-height:1.45;min-width:230px;padding:12px 10px;">
+                <div style="font-weight:600;color:#111827;margin-bottom:3px;">${esc(p.discovered_problem || "")}</div>
+                <div style="font-size:0.77rem;color:var(--muted);">${esc(p.why)}</div>
               </td>
-              <td style="font-size:0.82rem;line-height:1.45;min-width:210px;background:#f8fafc;">
-                <span style="color:#1e40af;font-weight:600;">${esc(p.customer_side_solution || "")}</span>
+              <td style="font-size:0.82rem;line-height:1.45;min-width:210px;padding:12px 10px;color:#1e40af;font-weight:500;">
+                ${esc(p.customer_side_solution || "")}
               </td>
-              <td style="font-size:0.8rem;line-height:1.4;min-width:240px;">
+              <td style="font-size:0.79rem;line-height:1.45;min-width:220px;padding:12px 10px;">
                 ${p.proof_quote ? `
-                  <div style="color:var(--muted);font-size:0.74rem;margin-bottom:2px;">${"★".repeat(p.proof_quote.rating)} · ${esc(p.proof_quote.source)}</div>
-                  <div>"${esc((p.proof_quote.text || "").slice(0, 160))}${(p.proof_quote.text || "").length > 160 ? "..." : ""}"</div>
-                  ${p.proof_quote.source_url ? `<a href="${esc(p.proof_quote.source_url)}" target="_blank" rel="noopener noreferrer" style="font-size:0.74rem;font-weight:600;color:var(--accent);text-decoration:none;">View Source ↗</a>` : ""}
+                  <div style="color:var(--muted);font-size:0.73rem;margin-bottom:3px;">${"★".repeat(p.proof_quote.rating)} · ${esc(p.proof_quote.source)}</div>
+                  <div style="color:#374151;">"${esc((p.proof_quote.text || "").slice(0, 140))}${(p.proof_quote.text || "").length > 140 ? "..." : ""}"</div>
+                  ${p.proof_quote.source_url ? `<a href="${esc(p.proof_quote.source_url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:4px;font-size:0.74rem;font-weight:600;color:var(--accent);text-decoration:none;">View Source ↗</a>` : ""}
                 ` : "—"}
               </td>
             </tr>
@@ -1458,67 +1458,64 @@
           const topNegTag = eo.top_negative_tag;
           const topNegTags = eo.top_negative_tags || [];
           const negTagsHtml = topNegTag ? `
-            <div style="background:#fff;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;margin-bottom:12px;">
-              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-                <div style="font-size:0.86rem;">
-                  <strong style="color:#dc2626;">#1 Most Negative Tag:</strong>
-                  <span class="tag" style="background:#fee2e2;color:#991b1b;font-weight:700;">${esc(topNegTag.tag)}</span>
-                  <span style="color:var(--muted);font-size:0.82rem;">(${topNegTag.neg_count} negative reviews · ${topNegTag.neg_pct}% negative · ${esc(topNegTag.theme_id)})</span>
-                </div>
-              </div>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:0.78rem;color:var(--muted);">
-                <span>Top Negative Tags:</span>
-                ${topNegTags.map(t => `<span class="tag">${esc(t.tag)} · ${t.neg_count} neg (${t.neg_pct}%)</span>`).join("")}
-              </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;margin:14px 0;">
+              <span style="font-size:0.78rem;font-weight:700;color:#b91c1c;text-transform:uppercase;letter-spacing:0.03em;">#1 Negative Tag</span>
+              <span class="tag" style="background:#fee2e2;color:#991b1b;font-weight:700;">${esc(topNegTag.tag)} · ${topNegTag.neg_count} (${topNegTag.neg_pct}%)</span>
+              <span style="color:#d1d5db;">|</span>
+              ${topNegTags.slice(1, 5).map(t => `<span class="tag" style="background:#fff;border:1px solid #e5e7eb;color:#4b5563;">${esc(t.tag)} · ${t.neg_count}</span>`).join("")}
             </div>
           ` : "";
 
           eoEl.innerHTML = `
-            <div class="panel" style="border-left:5px solid #dc2626;background:linear-gradient(135deg,#fff5f5 0%,#ffffff 100%);margin-bottom:16px;">
-              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;">
+            <div class="panel" style="padding:22px 24px;border-top:4px solid #dc2626;background:#ffffff;margin-bottom:18px;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">
                 <div>
-                  <div style="font-size:0.76rem;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:#dc2626;">Executive Overview · #1 Top Customer Problem (Highest % Negative Reviews)</div>
-                  <h2 style="margin:4px 0 0;font-size:1.2rem;">${esc(topP.id)}: ${esc(topP.name)}</h2>
+                  <div style="font-size:0.74rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#dc2626;">Executive Overview · #1 Top Problem (Highest % Negative)</div>
+                  <h2 style="margin:4px 0 4px;font-size:1.25rem;color:#111827;">${esc(topP.id)}: ${esc(topP.name)}</h2>
+                  <div style="font-size:0.78rem;color:var(--muted);">Customer-side solutions only · No discounts, coupons, memberships, pricing, or partner-management changes</div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                   <span class="pill pill-neg">${topP.neg_pct}% negative (${topP.neg_count} / ${topP.count})</span>
                   <span class="pill pill-neu">${topP.avg_rating} ★ Avg</span>
                 </div>
               </div>
-              <div style="font-size:0.9rem;line-height:1.55;margin-bottom:10px;">
-                <div style="margin-bottom:6px;padding:6px 10px;background:#fef3c7;border-radius:8px;font-size:0.8rem;color:#92400e;">
-                  <strong>Constraint Scope:</strong> Discovered from customer feedback · Solutions are strictly <strong>customer-side</strong> (no discounts, coupons, memberships, pricing changes, or partner pay/management changes).
+
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;">
+                <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:14px 16px;">
+                  <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#b91c1c;margin-bottom:6px;">Discovered Customer Problem</div>
+                  <div style="font-size:0.92rem;font-weight:600;color:#111827;line-height:1.5;margin-bottom:6px;">${esc(topP.discovered_problem || "")}</div>
+                  <div style="font-size:0.82rem;color:#4b5563;line-height:1.45;">${esc(topP.why)}</div>
                 </div>
-                <div><strong>Discovered Problem:</strong> ${esc(topP.discovered_problem || "")}</div>
-                <div style="margin-top:4px;"><strong>Data Evidence:</strong> ${esc(topP.why)}</div>
-                <div style="margin-top:6px;padding:8px 10px;background:#eff6ff;border-radius:8px;border:1px solid #bfdbfe;">
-                  <strong style="color:#1d4ed8;">Customer-Side Solution:</strong> ${esc(topP.customer_side_solution || "")}
+                <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px 16px;">
+                  <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#1d4ed8;margin-bottom:6px;">Customer-Side Solution</div>
+                  <div style="font-size:0.92rem;font-weight:600;color:#1e3a8a;line-height:1.5;margin-bottom:6px;">${esc(topP.customer_side_solution || "")}</div>
+                  ${topP.cross_category_path ? `<div style="font-size:0.8rem;color:#3b82f6;">Retention path: ${esc(topP.cross_category_path)}</div>` : ""}
                 </div>
-                ${topP.cross_category_path ? `<div style="margin-top:6px;font-size:0.84rem;color:var(--muted);"><strong>Retention Impact:</strong> ${esc(topP.cross_category_path)}</div>` : ""}
               </div>
+
               ${negTagsHtml}
-              <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;color:var(--muted);margin-bottom:8px;">Verified Customer Proof (1–2★ Verbatim Quotes)</div>
+
+              <div style="font-size:0.76rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-bottom:10px;">Verified Customer Proof (1–2★ Quotes)</div>
               <div class="quotes-grid">${proofCards}</div>
             </div>
 
-            <div class="panel" style="margin-bottom:16px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div class="panel" style="padding:20px 24px;margin-bottom:18px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
                 <div>
-                  <h3 style="margin:0;font-size:1.05rem;">Top 10 Customer Problems Overview</h3>
-                  <div style="font-size:0.82rem;color:var(--muted);">Ranked by negative review percentage (% negative) across ${eo.total_filtered || d.total_reviews} filtered clean records, with root-cause summary &amp; proof.</div>
+                  <h3 style="margin:0;font-size:1.05rem;">Top 10 Customer Problems</h3>
+                  <div style="font-size:0.81rem;color:var(--muted);margin-top:2px;">Ranked by % negative across ${eo.total_filtered || d.total_reviews} filtered clean records</div>
                 </div>
               </div>
               <div style="overflow-x:auto;">
                 <table>
                   <thead>
                     <tr>
-                      <th>Rank</th>
-                      <th>Problem Theme</th>
-                      <th>Negative Volume</th>
-                      <th>Avg Rating</th>
-                      <th>Discovered Problem &amp; Evidence</th>
+                      <th style="text-align:center;">Rank</th>
+                      <th>Theme</th>
+                      <th>Negative %</th>
+                      <th>Discovered Problem</th>
                       <th>Customer-Side Solution</th>
-                      <th>Customer Proof</th>
+                      <th>Proof</th>
                     </tr>
                   </thead>
                   <tbody>${top10Rows}</tbody>
@@ -1537,12 +1534,19 @@
         const tot = Math.max(1, s.positive + s.neutral + s.negative);
         const sa = q.structured_answer;
         const summaryHtml = sa ? `
-          <div class="q-summary" style="line-height:1.55;display:grid;gap:8px;">
-            <div style="font-weight:700;color:var(--accent);font-size:0.8rem;text-transform:uppercase;letter-spacing:0.03em;">Plain-English Explanation</div>
-            <div><strong>Direct Answer:</strong> ${esc(sa.direct_answer)}</div>
-            <div><strong>Why It Happens:</strong> ${esc(sa.why_it_happens)}</div>
-            <div style="font-size:0.84rem;color:var(--muted);"><strong>Key Numbers:</strong> ${esc(sa.key_numbers)}</div>
-            <div style="background:#eef2ff;padding:8px 10px;border-radius:8px;font-size:0.85rem;"><strong>In-Scope UX Takeaway:</strong> ${esc(sa.in_scope_takeaway)}</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:10px;">
+            <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;line-height:1.55;">
+              <div style="font-size:0.74rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">Answer &amp; Root Cause</div>
+              <div style="font-size:0.88rem;color:#111827;margin-bottom:6px;">${esc(sa.direct_answer)}</div>
+              <div style="font-size:0.82rem;color:#4b5563;"><strong>Why:</strong> ${esc(sa.why_it_happens)}</div>
+            </div>
+            <div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:12px 14px;line-height:1.55;display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+              <div>
+                <div style="font-size:0.74rem;font-weight:700;color:#3730a3;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">Customer-Side UX Takeaway</div>
+                <div style="font-size:0.86rem;font-weight:500;color:#1e1b4b;">${esc(sa.in_scope_takeaway)}</div>
+              </div>
+              <div style="font-size:0.77rem;color:#4338ca;border-top:1px solid #c7d2fe;padding-top:6px;">${esc(sa.key_numbers)}</div>
+            </div>
           </div>
         ` : `
           <div class="q-summary" style="white-space:pre-line;line-height:1.6;">
@@ -1793,7 +1797,6 @@
     }
 
     loadData(false);
-    loadGoldenSet(false);
   </script>
 </body>
 

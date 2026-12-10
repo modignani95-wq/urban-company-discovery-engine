@@ -2299,7 +2299,17 @@ def api_urban_company_export_csv():
 # ─── Main ─────────────────────────────────────────────────────────────────────
 
 
+def _prewarm_urban_company():
+    try:
+        from urban_company_engine import get_urban_company_analysis, fetch_ai_evals_table
+        get_urban_company_analysis(force_refresh=False)
+        fetch_ai_evals_table()
+    except Exception:
+        pass
+
+
 if __name__ == "__main__":
+    threading.Thread(target=_prewarm_urban_company, daemon=True).start()
     port = int(os.getenv("DASHBOARD_PORT", "5000"))
     print(f"🚀 SIP Discovery & Investor Intelligence Server")
     print(f"   Open: http://localhost:{port}")
