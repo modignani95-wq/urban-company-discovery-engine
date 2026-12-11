@@ -1402,131 +1402,175 @@
         `<button class="btn" style="font-size:0.78rem;padding:5px 10px;" onclick="setRagQuestion('${esc(q.title)}')">${esc(q.id)}: ${esc(q.short)}</button>`
       ).join("");
 
-      // Executive Overview (#1 Top Problem + Why + Proof + Top 10 Problems)
-      const eo = d.executive_overview || {};
-      const topP = eo.top_problem;
-      const top10 = eo.top_10_problems || [];
-      const eoEl = document.getElementById("questionsExecutiveOverview");
-      if (eoEl) {
-        if (topP) {
-          const proofCards = (topP.proof_quotes || []).map(pq => `
-            <div class="quote-card" style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px;">
-              <div class="quote-top" style="margin-bottom:8px;">
-                <span style="color:#dc2626;font-size:0.8rem;"><strong>${"★".repeat(pq.rating)}${"☆".repeat(5 - pq.rating)}</strong> · ${esc(pq.source)}</span>
-                <span style="font-size:0.76rem;color:var(--muted);">${esc(pq.date)}</span>
-              </div>
-              <div class="quote-text" style="font-size:0.86rem;line-height:1.5;color:#1f2937;">"${esc(pq.text)}"</div>
-              <div class="quote-tags" style="justify-content:space-between;align-items:center;margin-top:10px;">
-                <div style="display:flex;flex-wrap:wrap;gap:5px;">
-                  ${(pq.tags || []).slice(0, 2).map(t => `<span class="tag" style="background:#f3f4f6;color:#374151;">${esc(t)}</span>`).join("")}
-                </div>
-                ${pq.source_url ? `<a href="${esc(pq.source_url)}" target="_blank" rel="noopener noreferrer" style="font-size:0.76rem;font-weight:600;color:var(--accent);text-decoration:none;">View Proof ↗</a>` : ""}
-              </div>
-            </div>
-          `).join("");
+      // Executive Overview (#1 Top Problem + Why + Proof + Top 10 Problems) with Bad Experience vs Silent Churn & Needs toggle
+      window._eoData = d;
+      window._eoMode = window._eoMode || "bad";
+      window.renderExecutiveOverview = function(mode) {
+        if (mode) window._eoMode = mode;
+        const curMode = window._eoMode;
+        const data = window._eoData || d;
+        const eo = data.executive_overview || {};
+        const ba = eo.bias_accounting || {};
+        const scn = eo.silent_churn_needs || {};
+        const isNeeds = curMode === "needs";
 
-          const top10Rows = top10.map(p => `
-            <tr>
-              <td style="width:48px;text-align:center;padding:12px 8px;">
-                <span style="display:inline-block;min-width:28px;padding:3px 7px;border-radius:999px;background:${p.rank <= 3 ? "#fee2e2" : "#f3f4f6"};color:${p.rank <= 3 ? "#b91c1c" : "#374151"};font-weight:700;font-size:0.78rem;">#${p.rank}</span>
-              </td>
-              <td style="min-width:190px;padding:12px 10px;">
-                <div style="font-weight:700;color:#111827;line-height:1.35;">${esc(p.id)}: ${esc(p.name)}</div>
-                <div style="font-size:0.74rem;color:var(--muted);margin-top:4px;">${(p.top_tags || []).slice(0, 2).map(t => esc(t)).join(" · ")}</div>
-              </td>
-              <td style="white-space:nowrap;padding:12px 10px;">
-                <div style="font-weight:700;color:#dc2626;">${p.neg_pct}% neg</div>
-                <div style="font-size:0.75rem;color:var(--muted);">${p.neg_count} / ${p.count} · ${p.avg_rating}★</div>
-              </td>
-              <td style="font-size:0.82rem;line-height:1.45;min-width:230px;padding:12px 10px;">
-                <div style="font-weight:600;color:#111827;margin-bottom:3px;">${esc(p.discovered_problem || "")}</div>
-                <div style="font-size:0.77rem;color:var(--muted);">${esc(p.why)}</div>
-              </td>
-              <td style="font-size:0.82rem;line-height:1.45;min-width:210px;padding:12px 10px;color:#1e40af;font-weight:500;">
-                ${esc(p.customer_side_solution || "")}
-              </td>
-              <td style="font-size:0.79rem;line-height:1.45;min-width:220px;padding:12px 10px;">
-                ${p.proof_quote ? `
-                  <div style="color:var(--muted);font-size:0.73rem;margin-bottom:3px;">${"★".repeat(p.proof_quote.rating)} · ${esc(p.proof_quote.source)}</div>
-                  <div style="color:#374151;">"${esc((p.proof_quote.text || "").slice(0, 140))}${(p.proof_quote.text || "").length > 140 ? "..." : ""}"</div>
-                  ${p.proof_quote.source_url ? `<a href="${esc(p.proof_quote.source_url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:4px;font-size:0.74rem;font-weight:600;color:var(--accent);text-decoration:none;">View Source ↗</a>` : ""}
-                ` : "—"}
-              </td>
-            </tr>
-          `).join("");
+        const topP = isNeeds ? scn.top_problem : eo.top_problem;
+        const listRows = isNeeds ? (scn.problems || []) : (eo.top_10_problems || []);
+        const topTag = isNeeds ? scn.top_need_tag : eo.top_negative_tag;
+        const topTags = isNeeds ? (scn.top_need_tags || []) : (eo.top_negative_tags || []);
+        const accentColor = isNeeds ? "#4f46e5" : "#dc2626";
+        const softBg = isNeeds ? "#eef2ff" : "#fef2f2";
+        const softBorder = isNeeds ? "#c7d2fe" : "#fecaca";
+        const labelDark = isNeeds ? "#3730a3" : "#b91c1c";
 
-          const topNegTag = eo.top_negative_tag;
-          const topNegTags = eo.top_negative_tags || [];
-          const negTagsHtml = topNegTag ? `
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;margin:14px 0;">
-              <span style="font-size:0.78rem;font-weight:700;color:#b91c1c;text-transform:uppercase;letter-spacing:0.03em;">#1 Negative Tag</span>
-              <span class="tag" style="background:#fee2e2;color:#991b1b;font-weight:700;">${esc(topNegTag.tag)} · ${topNegTag.neg_count} (${topNegTag.neg_pct}%)</span>
-              <span style="color:#d1d5db;">|</span>
-              ${topNegTags.slice(1, 5).map(t => `<span class="tag" style="background:#fff;border:1px solid #e5e7eb;color:#4b5563;">${esc(t.tag)} · ${t.neg_count}</span>`).join("")}
-            </div>
-          ` : "";
-
-          eoEl.innerHTML = `
-            <div class="panel" style="padding:22px 24px;border-top:4px solid #dc2626;background:#ffffff;margin-bottom:18px;">
-              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">
-                <div>
-                  <div style="font-size:0.74rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#dc2626;">Executive Overview · #1 Top Problem (Highest % Negative)</div>
-                  <h2 style="margin:4px 0 4px;font-size:1.25rem;color:#111827;">${esc(topP.id)}: ${esc(topP.name)}</h2>
-                  <div style="font-size:0.78rem;color:var(--muted);">Customer-side solutions only · No discounts, coupons, memberships, pricing, or partner-management changes</div>
-                </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                  <span class="pill pill-neg">${topP.neg_pct}% negative (${topP.neg_count} / ${topP.count})</span>
-                  <span class="pill pill-neu">${topP.avg_rating} ★ Avg</span>
-                </div>
-              </div>
-
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;">
-                <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:14px 16px;">
-                  <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#b91c1c;margin-bottom:6px;">Discovered Customer Problem</div>
-                  <div style="font-size:0.92rem;font-weight:600;color:#111827;line-height:1.5;margin-bottom:6px;">${esc(topP.discovered_problem || "")}</div>
-                  <div style="font-size:0.82rem;color:#4b5563;line-height:1.45;">${esc(topP.why)}</div>
-                </div>
-                <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px 16px;">
-                  <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#1d4ed8;margin-bottom:6px;">Customer-Side Solution</div>
-                  <div style="font-size:0.92rem;font-weight:600;color:#1e3a8a;line-height:1.5;margin-bottom:6px;">${esc(topP.customer_side_solution || "")}</div>
-                  ${topP.cross_category_path ? `<div style="font-size:0.8rem;color:#3b82f6;">Retention path: ${esc(topP.cross_category_path)}</div>` : ""}
-                </div>
-              </div>
-
-              ${negTagsHtml}
-
-              <div style="font-size:0.76rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-bottom:10px;">Verified Customer Proof (1–2★ Quotes)</div>
-              <div class="quotes-grid">${proofCards}</div>
-            </div>
-
-            <div class="panel" style="padding:20px 24px;margin-bottom:18px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-                <div>
-                  <h3 style="margin:0;font-size:1.05rem;">Top 10 Customer Problems</h3>
-                  <div style="font-size:0.81rem;color:var(--muted);margin-top:2px;">Ranked by % negative across ${eo.total_filtered || d.total_reviews} filtered clean records</div>
-                </div>
-              </div>
-              <div style="overflow-x:auto;">
-                <table>
-                  <thead>
-                    <tr>
-                      <th style="text-align:center;">Rank</th>
-                      <th>Theme</th>
-                      <th>Negative %</th>
-                      <th>Discovered Problem</th>
-                      <th>Customer-Side Solution</th>
-                      <th>Proof</th>
-                    </tr>
-                  </thead>
-                  <tbody>${top10Rows}</tbody>
-                </table>
-              </div>
-            </div>
-          `;
-        } else {
+        const eoEl = document.getElementById("questionsExecutiveOverview");
+        if (!eoEl) return;
+        if (!topP) {
           eoEl.innerHTML = "";
+          return;
         }
-      }
+
+        const proofCards = (topP.proof_quotes || []).map(pq => `
+          <div class="quote-card" style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px;">
+            <div class="quote-top" style="margin-bottom:8px;">
+              <span style="color:${accentColor};font-size:0.8rem;"><strong>${"★".repeat(pq.rating)}${"☆".repeat(5 - pq.rating)}</strong> · ${esc(pq.source)}</span>
+              <span style="font-size:0.76rem;color:var(--muted);">${esc(pq.date)}</span>
+            </div>
+            <div class="quote-text" style="font-size:0.86rem;line-height:1.5;color:#1f2937;">"${esc(pq.text)}"</div>
+            <div class="quote-tags" style="justify-content:space-between;align-items:center;margin-top:10px;">
+              <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                ${(pq.tags || []).slice(0, 2).map(t => `<span class="tag" style="background:#f3f4f6;color:#374151;">${esc(t)}</span>`).join("")}
+              </div>
+              ${pq.source_url ? `<a href="${esc(pq.source_url)}" target="_blank" rel="noopener noreferrer" style="font-size:0.76rem;font-weight:600;color:var(--accent);text-decoration:none;">View Proof ↗</a>` : ""}
+            </div>
+          </div>
+        `).join("");
+
+        const tableRows = listRows.map(p => `
+          <tr>
+            <td style="width:48px;text-align:center;padding:12px 8px;">
+              <span style="display:inline-block;min-width:28px;padding:3px 7px;border-radius:999px;background:${p.rank <= 3 ? (isNeeds ? "#e0e7ff" : "#fee2e2") : "#f3f4f6"};color:${p.rank <= 3 ? labelDark : "#374151"};font-weight:700;font-size:0.78rem;">#${p.rank}</span>
+            </td>
+            <td style="min-width:190px;padding:12px 10px;">
+              <div style="font-weight:700;color:#111827;line-height:1.35;">${esc(p.id)}: ${esc(p.name)}</div>
+              <div style="font-size:0.74rem;color:var(--muted);margin-top:4px;">${(p.top_tags || []).slice(0, 2).map(t => esc(t)).join(" · ")}</div>
+            </td>
+            <td style="white-space:nowrap;padding:12px 10px;">
+              <div style="font-weight:700;color:${accentColor};">${isNeeds ? `${p.count} records` : `${p.neg_pct}% neg`}</div>
+              <div style="font-size:0.75rem;color:var(--muted);">${isNeeds ? `${p.neg_pct}% neg · ${p.avg_rating}★` : `${p.neg_count} / ${p.count} · ${p.avg_rating}★`}</div>
+            </td>
+            <td style="font-size:0.82rem;line-height:1.45;min-width:230px;padding:12px 10px;">
+              <div style="font-weight:600;color:#111827;margin-bottom:3px;">${esc(p.discovered_problem || "")}</div>
+              <div style="font-size:0.77rem;color:var(--muted);">${esc(p.why)}</div>
+            </td>
+            <td style="font-size:0.82rem;line-height:1.45;min-width:210px;padding:12px 10px;color:#1e40af;font-weight:500;">
+              ${esc(p.customer_side_solution || "")}
+            </td>
+            <td style="font-size:0.79rem;line-height:1.45;min-width:220px;padding:12px 10px;">
+              ${p.proof_quote ? `
+                <div style="color:var(--muted);font-size:0.73rem;margin-bottom:3px;">${"★".repeat(p.proof_quote.rating)} · ${esc(p.proof_quote.source)}</div>
+                <div style="color:#374151;">"${esc((p.proof_quote.text || "").slice(0, 140))}${(p.proof_quote.text || "").length > 140 ? "..." : ""}"</div>
+                ${p.proof_quote.source_url ? `<a href="${esc(p.proof_quote.source_url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:4px;font-size:0.74rem;font-weight:600;color:var(--accent);text-decoration:none;">View Source ↗</a>` : ""}
+              ` : "—"}
+            </td>
+          </tr>
+        `).join("");
+
+        const tagsStrip = topTag ? `
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;margin:14px 0;">
+            <span style="font-size:0.78rem;font-weight:700;color:${labelDark};text-transform:uppercase;letter-spacing:0.03em;">${isNeeds ? "#1 Silent-Churn / Need Tag" : "#1 Negative Tag"}</span>
+            <span class="tag" style="background:${isNeeds ? "#e0e7ff" : "#fee2e2"};color:${labelDark};font-weight:700;">${esc(topTag.tag)} · ${isNeeds ? `${topTag.count} records` : `${topTag.neg_count} (${topTag.neg_pct}%)`}</span>
+            <span style="color:#d1d5db;">|</span>
+            ${topTags.slice(1, 5).map(t => `<span class="tag" style="background:#fff;border:1px solid #e5e7eb;color:#4b5563;">${esc(t.tag)} · ${isNeeds ? t.count : t.neg_count}</span>`).join("")}
+          </div>
+        ` : "";
+
+        eoEl.innerHTML = `
+          <div class="panel" style="padding:14px 20px;background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:14px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+              <div style="flex:1;min-width:260px;">
+                <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#475569;">Stage 10 · Dual-Bias Accounting (Public Rants vs. Silent Non-Returners)</div>
+                <div style="font-size:0.82rem;color:#334155;margin-top:3px;line-height:1.45;">${esc(ba.explanation || "")}</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn ${!isNeeds ? "btn-primary" : ""}" onclick="renderExecutiveOverview('bad')" style="font-size:0.82rem;padding:8px 14px;">
+                  Bad Experience Overview (${ba.bad_experience_records || 0})
+                </button>
+                <button class="btn ${isNeeds ? "btn-primary" : ""}" onclick="renderExecutiveOverview('needs')" style="font-size:0.82rem;padding:8px 14px;">
+                  Silent Churn &amp; Needs Overview (${ba.silent_churn_need_records || 0})
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="padding:22px 24px;border-top:4px solid ${accentColor};background:#ffffff;margin-bottom:18px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">
+              <div>
+                <div style="font-size:0.74rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${accentColor};">
+                  ${isNeeds ? "Silent Churn & Unmet Needs · #1 Driver (People Who Never Came Back)" : "Executive Overview · #1 Top Problem (Highest % Negative)"}
+                </div>
+                <h2 style="margin:4px 0 4px;font-size:1.25rem;color:#111827;">${esc(topP.id)}: ${esc(topP.name)}</h2>
+                <div style="font-size:0.78rem;color:var(--muted);">Customer-side solutions only · No discounts, coupons, memberships, pricing, or partner-management changes</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <span class="pill ${isNeeds ? "pill-neu" : "pill-neg"}">${isNeeds ? `${topP.count} records (${topP.neg_pct}% neg)` : `${topP.neg_pct}% negative (${topP.neg_count} / ${topP.count})`}</span>
+                <span class="pill pill-neu">${topP.avg_rating} ★ Avg</span>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;">
+              <div style="background:${softBg};border:1px solid ${softBorder};border-radius:10px;padding:14px 16px;">
+                <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:${labelDark};margin-bottom:6px;">
+                  ${isNeeds ? "Silent-Churn / Need Gap" : "Discovered Customer Problem"}
+                </div>
+                <div style="font-size:0.92rem;font-weight:600;color:#111827;line-height:1.5;margin-bottom:6px;">${esc(topP.discovered_problem || "")}</div>
+                <div style="font-size:0.82rem;color:#4b5563;line-height:1.45;">${esc(topP.why)}</div>
+              </div>
+              <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px 16px;">
+                <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#1d4ed8;margin-bottom:6px;">Customer-Side Solution</div>
+                <div style="font-size:0.92rem;font-weight:600;color:#1e3a8a;line-height:1.5;margin-bottom:6px;">${esc(topP.customer_side_solution || "")}</div>
+                ${topP.cross_category_path ? `<div style="font-size:0.8rem;color:#3b82f6;">Retention path: ${esc(topP.cross_category_path)}</div>` : ""}
+              </div>
+            </div>
+
+            ${tagsStrip}
+
+            <div style="font-size:0.76rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-bottom:10px;">
+              ${isNeeds ? "Discovery, Need-Gap & Cohort Evidence" : "Verified Customer Proof (1–2★ Quotes)"}
+            </div>
+            <div class="quotes-grid">${proofCards}</div>
+          </div>
+
+          <div class="panel" style="padding:20px 24px;margin-bottom:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+              <div>
+                <h3 style="margin:0;font-size:1.05rem;">${isNeeds ? "Silent Churn & Unmet Needs Drivers (THM-01–THM-08)" : "Top 10 Customer Problems (Bad Experience)"}</h3>
+                <div style="font-size:0.81rem;color:var(--muted);margin-top:2px;">
+                  ${isNeeds
+                    ? `Surfaces ${scn.total_records || 0} discovery &amp; recurring-need records + ${ba.investor_cohort_records || 0} investor cohort benchmarks (customers who quietly never return)`
+                    : `Ranked by % negative across ${eo.total_filtered || data.total_reviews} filtered clean records`}
+                </div>
+              </div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="text-align:center;">Rank</th>
+                    <th>Theme</th>
+                    <th>${isNeeds ? "Volume" : "Negative %"}</th>
+                    <th>${isNeeds ? "Why Customers Silently Churn" : "Discovered Problem"}</th>
+                    <th>Customer-Side Solution</th>
+                    <th>Proof</th>
+                  </tr>
+                </thead>
+                <tbody>${tableRows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      };
+      window.renderExecutiveOverview();
 
       // Questions
       const qHtml = d.questions.map((q, idx) => {
@@ -1761,6 +1805,60 @@
       askRag();
     }
 
+    let _ragCitations = [];
+
+    function formatRagAnswer(raw) {
+      const safe = esc(raw || "");
+      return safe
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n\n/g, "<br><br>")
+        .replace(/\n/g, "<br>");
+    }
+
+    function openCitationModal(idx) {
+      const c = _ragCitations[idx];
+      if (!c) return;
+      let modal = document.getElementById("citationDetailModal");
+      if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "citationDetailModal";
+        modal.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;";
+        modal.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
+        document.body.appendChild(modal);
+      }
+      const stars = "★".repeat(c.rating || 0) + "☆".repeat(Math.max(0, 5 - (c.rating || 0)));
+      const pills = [
+        ...(c.themes || []).map(t => `<span class="tag" style="background:#dcfce7;color:#166534;font-weight:600;">${esc(t)}</span>`),
+        ...(c.theme_tags || []).map(t => `<span class="tag" style="background:#f3f4f6;color:#374151;">#${esc(t)}</span>`),
+        ...(c.categories || []).map(t => `<span class="tag">${esc(t)}</span>`),
+        ...(c.cities || []).map(t => `<span class="tag" style="background:#fef3c7;color:#92400e;">${esc(t)}</span>`),
+        ...(c.matched_questions || []).map(q => `<span class="tag" style="background:#eef2ff;color:#3730a3;font-weight:600;">${esc(q)}</span>`),
+      ].join("");
+      modal.innerHTML = `
+        <div style="background:#fff;max-width:740px;width:100%;max-height:86vh;overflow-y:auto;border-radius:14px;padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,0.22);">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid #e5e7eb;padding-bottom:12px;margin-bottom:14px;">
+            <div>
+              <div style="font-size:0.76rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.04em;">${esc(c.source_group || "Source")} · ${esc(c.source)}</div>
+              <h3 style="margin:4px 0 2px;font-size:1.05rem;">Record [${esc(c.id)}]</h3>
+              <div style="font-size:0.82rem;color:var(--muted);">
+                <strong style="color:#d97706;">${stars} (${c.rating}★)</strong>
+                ${c.date ? ` · ${esc(c.date)}` : ""}
+                ${c.author ? ` · Author: ${esc(c.author)}` : ""}
+              </div>
+            </div>
+            <button onclick="document.getElementById('citationDetailModal').style.display='none'" style="border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:5px 11px;cursor:pointer;font-weight:700;">✕ Close</button>
+          </div>
+          <div style="font-size:0.93rem;line-height:1.65;color:#111827;white-space:pre-wrap;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px;margin-bottom:14px;">${esc(c.full_text || c.text)}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">${pills || '<span style="font-size:0.8rem;color:var(--muted);">No additional tags</span>'}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #e5e7eb;padding-top:12px;">
+            <span style="font-size:0.78rem;color:var(--muted);">Full untruncated record from ingested Urban Company dataset</span>
+            ${c.source_url ? `<a href="${esc(c.source_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration:none;font-size:0.82rem;">Open Original Source ↗</a>` : ""}
+          </div>
+        </div>
+      `;
+      modal.style.display = "flex";
+    }
+
     async function askRag() {
       const q = document.getElementById("ragInput").value.trim();
       if (!q) return;
@@ -1775,17 +1873,32 @@
           body: JSON.stringify({ question: q }),
         });
         const data = await res.json();
-        const cites = (data.citations || []).map(c => `
-          <div class="quote-card">
+        _ragCitations = data.citations || [];
+        const as = data.analyzed_summary || {};
+        const relThHtml = (as.relevant_themes || []).map(t =>
+          `<span class="tag" style="background:#eef2ff;color:#3730a3;">${esc(t.id)}: ${esc(t.name)} (${t.count} · ${t.neg_pct}% neg)</span>`
+        ).join("");
+        const cites = _ragCitations.map((c, idx) => `
+          <div class="quote-card" onclick="openCitationModal(${idx})" style="cursor:pointer;transition:box-shadow 0.15s ease,border-color 0.15s ease;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor=''">
             <div class="quote-top"><span><strong>[${esc(c.id)}]</strong> ${esc(c.source)}</span><span>${c.rating} ★</span></div>
             <div class="quote-text">"${esc(c.text)}"</div>
-            ${c.source_url ? `<div style="margin-top:6px;font-size:0.76rem;"><a href="${esc(c.source_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;text-decoration:none;">View Source ↗</a></div>` : ""}
+            <div style="display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;">
+              ${(c.themes || []).slice(0, 2).map(t => `<span class="tag" style="background:#dcfce7;color:#166534;">${esc(t)}</span>`).join("")}
+              ${(c.theme_tags || []).slice(0, 2).map(t => `<span class="tag">#${esc(t)}</span>`).join("")}
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:0.75rem;">
+              <span style="color:var(--accent);font-weight:600;">Click card for full details →</span>
+              ${c.source_url ? `<a href="${esc(c.source_url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:var(--muted);font-weight:600;text-decoration:none;">Source ↗</a>` : ""}
+            </div>
           </div>
         `).join("");
         document.getElementById("ragOutput").innerHTML = `
-          <div style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;">Model: <strong>${esc(data.model)}</strong></div>
-          <div class="rag-answer">${esc(data.answer)}</div>
-          <strong style="font-size:0.86rem;">Cited Sources</strong>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <div style="font-size:0.78rem;color:var(--muted);">Model: <strong>${esc(data.model)}</strong> · Grounded in <strong>${as.total_records || 0}</strong> analyzed records (${as.avg_rating || 0}★ avg)</div>
+          </div>
+          ${relThHtml ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">${relThHtml}</div>` : ""}
+          <div class="rag-answer" style="line-height:1.65;">${formatRagAnswer(data.answer)}</div>
+          <strong style="font-size:0.86rem;">Cited Sources (Click any card to read full untruncated details)</strong>
           <div class="quotes-grid">${cites}</div>
         `;
       } catch (e) {

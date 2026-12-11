@@ -1987,11 +1987,23 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
                     "respondent addresses, phone numbers, emails, or personal documents (Aadhaar/PAN/bank/UPI)."
                 ),
             },
+            {
+                "stage": "10. Public Complaint & Silent-Churn Bias Correction",
+                "count": total,
+                "delta": "Dual-Lens",
+                "description": (
+                    f"Accounts for two structural dataset biases: (1) Vocal Bad-Experience Bias — public reviews over-represent angry 1–2★ complaints "
+                    f"({round((neg_count / total) * 100, 1) if total else 0}% of filtered records); and (2) Silent-Churn Zero-Trace Bias — customers who "
+                    "simply never return leave no public post. Separates Vocal Bad-Experience signals (THM-09–16) from Silent-Churn & Unmet-Need discovery "
+                    "signals (THM-01–08) + Investor Cohort Filings (77–82% repeat NTV vs. silent 18–23% non-repeaters), with a toggleable overview for both."
+                ),
+            },
         ],
         "business_answer_rules": [
             "Definition of Repeat Booking: Only genuine voluntary repeat bookings count — redos, warranty claims, and refund-ending bookings are excluded.",
             "Off-Limits Levers (Excluded from Recommendations): No discounts, coupons, or memberships; no pricing changes; no changes to partner pay, commissions, or management.",
             "In-Scope Product & UX Levers: Expectation-setting before arrival, post-service walkthroughs & cleanup verification, human escalation UX, favorite-professional rebooking, anonymous rating safety, and slot/reschedule reliability.",
+            "Dual-Bias Accounting: Public posts over-represent vocal 1–2★ complaints while silent non-returners leave no trace — always evaluate both Bad Experience (THM-09–16) and Silent-Churn / Unmet Needs (THM-01–08 + cohort filings).",
         ],
     }
 
@@ -2197,12 +2209,132 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
                 "proof_quotes": proof_quotes,
             }
 
+    # Build Silent-Churn & Unmet Needs Overview (THM-01..THM-08: why customers quietly never return without complaining)
+    need_theme_ids = {f"THM-0{i}" for i in range(1, 9)}
+    need_reviews = [r for r in reviews if any(tid in need_theme_ids for tid in r.get("themes", []))]
+    need_tag_ctr = Counter(t for r in need_reviews for t in r.get("theme_tags", []))
+    need_all_tag_ctr = Counter(t for r in reviews for t in r.get("theme_tags", []))
+    top_need_tags = []
+    for tag_name, n_cnt in need_tag_ctr.most_common(5):
+        th_match_ctr = Counter(
+            r["themes"][0]
+            for r in need_reviews
+            if tag_name in r.get("theme_tags", []) and r.get("themes")
+        )
+        primary_th_id = th_match_ctr.most_common(1)[0][0] if th_match_ctr else ""
+        top_need_tags.append({
+            "tag": tag_name,
+            "count": n_cnt,
+            "total_count": need_all_tag_ctr.get(tag_name, n_cnt),
+            "theme_id": primary_th_id,
+            "theme_name": theme_name_by_id.get(primary_th_id, ""),
+        })
+    top_need_tag = top_need_tags[0] if top_need_tags else None
+
+    sorted_need_themes = sorted(
+        [t for t in themes_summary if t["id"] in need_theme_ids],
+        key=lambda x: (x["count"], x["neg_count"]),
+        reverse=True,
+    )
+    need_problems = []
+    top_need_problem = None
+    for rank_idx, th_sum in enumerate(sorted_need_themes, start=1):
+        th_id = th_sum["id"]
+        matched_all = [r for r in reviews if th_id in r.get("themes", [])]
+        # Prefer rich non-App-Store / investor / Reddit / YouTube / balanced records to surface silent-churn & need triggers
+        pool_sorted = sorted(
+            matched_all,
+            key=lambda r: (
+                0 if r.get("source_url") else 1,
+                0 if r.get("source_group") in ("Shareholder Letters & Earnings", "Reddit & Social", "YouTube") else 1,
+                abs(len(r.get("text", "")) - 240),
+            ),
+        )
+        tag_ctr = Counter(t for r in matched_all for t in r.get("theme_tags", []))
+        cat_ctr = Counter(c for r in matched_all for c in r.get("categories", []))
+        top_tags_list = [f"{t} ({n})" for t, n in tag_ctr.most_common(4)]
+        top_tags_plain = [t for t, _ in tag_ctr.most_common(4)]
+        top_cats_list = [c for c, _ in cat_ctr.most_common(3)]
+        tags_str = ", ".join(top_tags_plain[:3]) if top_tags_plain else "unmet discovery/need triggers"
+        cats_str = ", ".join(top_cats_list[:2]) if top_cats_list else "General services"
+        cs_entry = CUSTOMER_SIDE_SOLUTIONS.get(th_id, {})
+        discovered_problem = cs_entry.get("problem", th_sum["business_outcome"])
+        customer_solution = cs_entry.get("solution", "Customer-side in-app discovery and recurring need reminders.")
+        why_text = (
+            f"{th_sum['count']} records ({th_sum['neg_pct']}% negative, avg {th_sum['avg_rating']}★) show silent-churn & discovery friction "
+            f"around {tags_str} in {cats_str}. Customers who hit these gaps rarely file complaints — they simply stop opening UC."
+        )
+        best_proof = None
+        if pool_sorted:
+            p0 = pool_sorted[0]
+            best_proof = {
+                "source": p0.get("source", ""),
+                "rating": p0.get("rating", 3),
+                "date": p0.get("date", ""),
+                "text": p0.get("text", "")[:280],
+                "source_url": p0.get("source_url", ""),
+            }
+        n_item = {
+            "rank": rank_idx,
+            "id": th_id,
+            "name": th_sum["name"],
+            "count": th_sum["count"],
+            "neg_count": th_sum["neg_count"],
+            "pos_count": th_sum["pos_count"],
+            "neg_pct": th_sum["neg_pct"],
+            "avg_rating": th_sum["avg_rating"],
+            "top_tags": top_tags_list,
+            "top_categories": top_cats_list,
+            "discovered_problem": discovered_problem,
+            "customer_side_solution": customer_solution,
+            "why": why_text,
+            "proof_quote": best_proof,
+        }
+        need_problems.append(n_item)
+        if rank_idx == 1:
+            proof_quotes = [
+                {
+                    "source": r.get("source", ""),
+                    "rating": r.get("rating", 3),
+                    "date": r.get("date", ""),
+                    "text": r.get("text", "")[:340],
+                    "source_url": r.get("source_url", ""),
+                    "tags": r.get("theme_tags", []),
+                    "categories": r.get("categories", []),
+                }
+                for r in pool_sorted[:3]
+            ]
+            top_need_problem = {
+                **n_item,
+                "business_outcome": th_sum["business_outcome"],
+                "cross_category_path": th_sum["cross_category_path"],
+                "proof_quotes": proof_quotes,
+            }
+
+    ir_count = sum(1 for r in reviews if r.get("source_group") == "Shareholder Letters & Earnings")
     executive_overview = {
         "total_filtered": total,
+        "bias_accounting": {
+            "vocal_negative_pct": round((neg_count / total) * 100, 1) if total else 0.0,
+            "bad_experience_records": sum(t["count"] for t in themes_summary if t["id"] not in need_theme_ids),
+            "silent_churn_need_records": len(need_reviews),
+            "investor_cohort_records": ir_count,
+            "explanation": (
+                "Public posts over-represent vocal 1–2★ bad experiences, while customers who simply never came back leave zero complaint trace. "
+                "Use the toggle below to inspect BOTH: (1) Vocal Bad-Experience Drivers (THM-09–16) and (2) Silent-Churn & Unmet-Need Drivers (THM-01–08 + cohort filings)."
+            ),
+        },
         "top_problem": top_problem,
         "top_negative_tag": top_negative_tag,
         "top_negative_tags": top_negative_tags,
         "top_10_problems": top_10_problems,
+        "silent_churn_needs": {
+            "total_records": len(need_reviews),
+            "top_problem": top_need_problem,
+            "top_need_tag": top_need_tag,
+            "top_need_tags": top_need_tags,
+            "problems": need_problems,
+        },
     }
 
     return _cache_analysis_result({
@@ -2290,26 +2422,103 @@ def search_urban_company_reviews(
 
 # ─── Grounded Gemini RAG Q&A ──────────────────────────────────────────────────
 
-def rag_query_urban_company(question: str, top_k: int = 12) -> Dict[str, Any]:
-    """Retrieve top relevant Urban Company records and synthesize an answer via Gemini."""
-    dataset = collect_urban_company_reviews(force_refresh=False)
-    reviews = [r for r in dataset.get("reviews", []) if not _should_exclude_by_evals(r)[0]]
-    tokens = [t for t in re.findall(r"[a-z0-9]{3,}", question.lower()) if t not in {"what", "how", "why", "the", "and", "for", "with", "when", "they", "their", "does", "from", "about", "urban", "company"}]
+def rag_query_urban_company(question: str, top_k: int = 15) -> Dict[str, Any]:
+    """Retrieve top relevant Urban Company records + analyzed insights and synthesize a plain-English answer via Gemini."""
+    analysis = get_urban_company_analysis(force_refresh=False)
+    reviews = analysis.get("reviews", [])
+    total_filtered = analysis.get("total_reviews", len(reviews))
+    overall = analysis.get("overall_metrics", {})
+    eo = analysis.get("executive_overview", {})
+    themes_summary = analysis.get("themes_summary", [])
+    questions_summary = analysis.get("questions", [])
 
-    def _score(r: Dict[str, Any]) -> Tuple[int, int]:
+    q_low = question.lower()
+    raw_tokens = [
+        t for t in re.findall(r"[a-z0-9]{3,}", q_low)
+        if t not in {"what", "how", "why", "the", "and", "for", "with", "when", "they", "their", "does", "from", "about", "urban", "company", "will", "become", "can", "are"}
+    ]
+    # Expand discovery/awareness synonyms so intent-based questions match relevant themes & records
+    synonyms = {
+        "aware": ["know", "discover", "unaware", "thought", "remind", "reminder", "didn't know", "only use", "seasonal", "checklist"],
+        "awareness": ["know", "discover", "unaware", "thought", "remind", "didn't know", "only use"],
+        "need": ["trigger", "urgent", "maintenance", "cleaning", "repair", "broken", "leak", "seasonal", "moving"],
+        "needs": ["trigger", "urgent", "maintenance", "cleaning", "repair", "broken", "leak", "seasonal", "moving"],
+        "home": ["flat", "house", "bathroom", "kitchen", "sofa", "deep clean", "moving"],
+        "trust": ["verified", "safety", "quality", "inconsistent", "salon", "repair", "damage"],
+        "support": ["bot", "ria", "human", "customer care", "ticket", "complaint", "help"],
+        "cancel": ["cancelled", "reschedule", "late", "no show", "slot"],
+        "repeat": ["again", "loyal", "same professional", "favorite", "regular"],
+    }
+    expanded_tokens = list(raw_tokens)
+    for t in raw_tokens:
+        expanded_tokens.extend(synonyms.get(t, []))
+    expanded_tokens = list(dict.fromkeys(expanded_tokens))
+
+    # Score themes & questions relevant to the user's question
+    scored_themes = []
+    for th in themes_summary:
+        th_blob = f"{th['id']} {th['name']} {th.get('sheet_tags', '')} {th.get('business_outcome', '')}".lower()
+        th_hits = sum(1 for t in expanded_tokens if t in th_blob)
+        if th_hits > 0:
+            scored_themes.append((th_hits, th["count"], th))
+    scored_themes.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    relevant_themes = [x[2] for x in scored_themes[:5]] or sorted(themes_summary, key=lambda x: x["count"], reverse=True)[:4]
+    relevant_th_ids = {t["id"] for t in relevant_themes}
+
+    def _score(r: Dict[str, Any]) -> Tuple[int, int, int]:
         low = r["text"].lower()
-        hits = sum(1 for t in tokens if t in low)
-        bonus = 1 if r.get("source_group") != "App Stores" else 0
-        return (hits, bonus)
+        direct_hits = sum(2 for t in raw_tokens if t in low)
+        syn_hits = sum(1 for t in expanded_tokens if t in low)
+        th_bonus = 3 if any(tid in relevant_th_ids for tid in r.get("themes", [])) else 0
+        src_bonus = 1 if r.get("source_group") != "App Stores" else 0
+        return (direct_hits + syn_hits + th_bonus, src_bonus, min(len(r["text"]), 500))
 
     ranked = sorted(reviews, key=_score, reverse=True)[:top_k]
+
+    # Build analyzed dataset context + ingested multi-source evidence
+    top_prob = eo.get("top_problem") or {}
+    top_neg_tag = eo.get("top_negative_tag") or {}
+    analyzed_context = (
+        f"ANALYZED DATASET SUMMARY ({total_filtered} clean filtered records across Google Play, Apple App Store, Reddit, YouTube, Forums & Shareholder Letters):\n"
+        f"- Overall Sentiment: {overall.get('avg_rating', 0)}★ avg | {overall.get('positive_pct', 0)}% positive (4–5★) vs {overall.get('negative_pct', 0)}% negative (1–2★)\n"
+        f"- #1 Top Problem (by % negative): {top_prob.get('id', '')} {top_prob.get('name', '')} — {top_prob.get('neg_pct', 0)}% negative ({top_prob.get('neg_count', 0)}/{top_prob.get('count', 0)})\n"
+        f"- #1 Most Negative Tag: #{top_neg_tag.get('tag', 'N/A')} ({top_neg_tag.get('neg_count', 0)} negative reviews, {top_neg_tag.get('neg_pct', 0)}% negative)\n"
+        "- Most Relevant Analyzed Themes:\n"
+        + "\n".join(
+            f"  * {t['id']} {t['name']}: {t['count']} records ({t['neg_pct']}% negative, {t['avg_rating']}★) — {t['business_outcome']}"
+            for t in relevant_themes
+        )
+        + "\n- Key Findings from Q1–Q8 Research Analysis:\n"
+        + "\n".join(
+            f"  * {q['id']} ({q['short']}, {q['matched_count']} records): {q.get('structured_answer', {}).get('direct_answer', q.get('empirical_summary', ''))}"
+            for q in questions_summary[:8]
+        )
+    )
+
     context_lines = [
-        f"[{r['id']}] ({r['source']} | {r['rating']}★ | {', '.join(r.get('categories', []))}): {r['text'][:400]}"
+        f"[{r['id']}] ({r['source']} | {r['rating']}★ | {r.get('date', '')} | Themes: {', '.join(r.get('themes', []))} | Tags: {', '.join(r.get('theme_tags', []))} | Categories: {', '.join(r.get('categories', []))}): {r['text'][:700]}"
         for r in ranked
     ]
     context_block = "\n".join(context_lines)
 
+    prompt = (
+        "You are an Urban Company Customer Discovery & Retention Analyst.\n"
+        "Answer the user's question in clear, plain English using BOTH the Analyzed Dataset Summary and the Ingested Multi-Source Evidence below.\n\n"
+        "STRICT BUSINESS CONSTRAINTS:\n"
+        "1. Redos, warranty claims, and bookings ending in a refund do NOT count as repeat bookings.\n"
+        "2. You CANNOT recommend discounts, coupons, memberships, pricing changes, or changes to what service professionals earn or how they are managed.\n"
+        "3. All solutions must work strictly from the customer's side (in-app UX, discovery, reminders, expectation clarity, self-serve flows, trust & support escalation).\n\n"
+        "REQUIRED OUTPUT FORMAT (plain English, easy to read, with [record_id] citations):\n"
+        "1. Plain-English Summary: A clear 2–3 sentence direct answer.\n"
+        "2. What the Analyzed Data & Ingested Sources Show: 3–5 bullet points combining exact numbers from the analyzed data and real examples with [id] citations.\n"
+        "3. Customer-Side Solution: 2–3 concrete customer-side UX/product actions within the constraints.\n\n"
+        f"QUESTION: {question}\n\n"
+        f"{analyzed_context}\n\n"
+        f"INGESTED MULTI-SOURCE EVIDENCE ({len(ranked)} top records):\n{context_block}"
+    )
+
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
     answer = None
     model_used = None
 
@@ -2317,19 +2526,7 @@ def rag_query_urban_company(question: str, top_k: int = 12) -> Dict[str, Any]:
         try:
             from google import genai
             client = genai.Client(api_key=gemini_key)
-            prompt = (
-                "You are an Urban Company Customer Retention & Content Review Analyst.\n"
-                "Answer the user's question strictly using the retrieved multi-source evidence below "
-                "(Play Store, App Store, Reddit, YouTube, Consumer Complaints, and Investor Filings).\n"
-                "STRICT BUSINESS CONSTRAINTS:\n"
-                "1. Redos, warranty claims, and bookings ending in a refund do NOT count as repeat bookings.\n"
-                "2. You CANNOT recommend discounts, coupons, memberships, pricing changes, or changes to what service professionals earn or how they are managed.\n"
-                "3. Focus strictly on in-app UX, expectation calibration, post-booking clarity, trust, and product flows.\n"
-                "Cite record IDs in brackets like [gp_...] or [ir_01]. Be concise, structured, and factual.\n\n"
-                f"QUESTION: {question}\n\n"
-                f"RETRIEVED EVIDENCE:\n{context_block}"
-            )
-            for model_name in ("gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-3.8-flash"):
+            for model_name in ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"):
                 try:
                     resp = client.models.generate_content(model=model_name, contents=prompt)
                     if resp and resp.text:
@@ -2341,26 +2538,78 @@ def rag_query_urban_company(question: str, top_k: int = 12) -> Dict[str, Any]:
         except Exception:
             pass
 
+    if not answer and groq_key and "your_" not in groq_key:
+        try:
+            from groq import Groq
+            g_client = Groq(api_key=groq_key)
+            g_resp = g_client.chat.completions.create(
+                model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.2,
+                max_tokens=900,
+            )
+            if g_resp and g_resp.choices and g_resp.choices[0].message.content:
+                answer = g_resp.choices[0].message.content.strip()
+                model_used = f"groq/{os.getenv('GROQ_MODEL', 'llama-3.3-70b-versatile')}"
+        except Exception:
+            pass
+
     if not answer:
-        model_used = "local-extractive-fallback"
+        model_used = "local-analytical-synthesis"
+        top_th = relevant_themes[0] if relevant_themes else {}
+        th_lines = "\n".join(
+            f"- {t['id']} ({t['name']}): {t['count']} records ({t['neg_pct']}% negative, {t['avg_rating']}★) — {t['business_outcome']}."
+            for t in relevant_themes[:3]
+        )
+        ex_lines = "\n".join(
+            f"- [{r['id']}] ({r['source']}, {r['rating']}★): {r['text'][:200].strip()}..."
+            for r in ranked[:4]
+        )
+        sol_by_th = {p["id"]: p.get("customer_side_solution", "") for p in eo.get("top_10_problems", [])}
+        cs_sol = sol_by_th.get(
+            top_th.get("id", ""),
+            "Surface contextual in-app checklists, symptom-first search, and clear customer-side self-serve flows."
+        )
         answer = (
-            "Top retrieved multi-source evidence for your query:\n\n"
-            + "\n".join(f"- **[{r['id']}] ({r['source']}, {r['rating']}★):** {r['text'][:240]}..." for r in ranked[:6])
+            f"Plain-English Summary:\n"
+            f"Across {total_filtered} analyzed Urban Company records ({overall.get('avg_rating', 0)}★ avg), this question connects most strongly to "
+            f"{top_th.get('name', 'customer discovery & retention')} ({top_th.get('count', 0)} records, {top_th.get('neg_pct', 0)}% negative). "
+            f"Customers need clearer in-app triggers, symptom-based discovery, and reliable post-booking clarity without any pricing or partner-management changes.\n\n"
+            f"What the Analyzed Data & Ingested Sources Show:\n{th_lines}\n\n"
+            f"Top Supporting Evidence:\n{ex_lines}\n\n"
+            f"Customer-Side Solution:\n{cs_sol}"
         )
 
     return {
         "question": question,
         "model": model_used,
         "answer": answer,
+        "analyzed_summary": {
+            "total_records": total_filtered,
+            "avg_rating": overall.get("avg_rating", 0),
+            "relevant_themes": [
+                {"id": t["id"], "name": t["name"], "count": t["count"], "neg_pct": t["neg_pct"]}
+                for t in relevant_themes[:4]
+            ],
+        },
         "citations": [
             {
                 "id": r["id"],
                 "source": r["source"],
+                "source_group": r.get("source_group", "Other"),
+                "author": r.get("author", ""),
+                "date": r.get("date", ""),
                 "rating": r["rating"],
-                "text": r["text"][:260] + ("..." if len(r["text"]) > 260 else ""),
-                "source_url": r["source_url"],
+                "text": r["text"][:240] + ("..." if len(r["text"]) > 240 else ""),
+                "full_text": r["text"],
+                "categories": r.get("categories", []),
+                "cities": r.get("cities", []),
+                "themes": r.get("themes", []),
+                "theme_tags": r.get("theme_tags", []),
+                "matched_questions": r.get("matched_questions", []),
+                "source_url": r.get("source_url", ""),
             }
-            for r in ranked[:6]
+            for r in ranked[:9]
         ],
     }
 
