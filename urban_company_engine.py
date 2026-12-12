@@ -1666,6 +1666,15 @@ def _build_question_finding(
         if tid in theme_lookup
     ]
 
+    # Compute Bad Experience vs. Silent Churn & Needs counts within this question's matched records
+    need_th_set = {f"THM-0{i}" for i in range(1, 9)}
+    bad_exp_count = len(neg)
+    needs_silent_recs = [
+        r for r in matched_reviews
+        if any(tid in need_th_set for tid in r.get("themes", [])) or r["rating"] >= 3
+    ]
+    needs_silent_count = len(needs_silent_recs)
+
     # Question-specific synthesized overview grounded in the filtered dataset
     qid = q["id"]
     if qid == "Q1":
@@ -1678,6 +1687,14 @@ def _build_question_finding(
         why_it_happens = (
             "Negative reviews center on last-minute cancellations or late arrivals (THM-14), rushed or incomplete work with mess left behind, "
             "uncomfortable in-home conduct (THM-12), and automated support bots (Ria AI) closing tickets without connecting to a human (THM-13)."
+        )
+        bad_experience_view = (
+            f"{bad_exp_count} vocal 1–2★ complaints: customers report Ria AI bot loops closing tickets without human help (THM-13), "
+            "last-minute cancellations/no-shows (THM-14), and messy or incomplete work."
+        )
+        silent_churn_needs_view = (
+            f"{needs_silent_count} silent-churn & need signals: customers who didn't get a clean post-visit sign-off or couldn't find follow-up help "
+            "for adjacent issues (THM-04) quietly stop booking next time without filing a formal rant."
         )
         in_scope_takeaway = (
             "Customer-side UX fix: give customers real-time ETA alerts with a self-serve alternate-slot picker, a customer-side completion & cleanup "
@@ -1692,6 +1709,14 @@ def _build_question_finding(
             "Users open the app immediately for acute failures (AC not cooling, leaks, electrical faults), during summer/monsoon/Diwali peaks "
             "or flat move-ins, and when time-pressed on weekends."
         )
+        bad_experience_view = (
+            f"{bad_exp_count} vocal 1–2★ complaints: during urgent breakdowns or festive rushes, late arrivals, slot drops (THM-14), "
+            "and dead-end 'no slots available' screens (THM-06) cause acute frustration."
+        )
+        silent_churn_needs_view = (
+            f"{needs_silent_count} silent-churn & need signals: between emergencies, users forget UC for seasonal prep (THM-05), recurring filter/cleaning "
+            "cadences (THM-08), or quick single-item fixes (THM-03) and silently default to local contacts."
+        )
         in_scope_takeaway = (
             "Customer-side UX fix: add symptom-first search for urgent breakdowns, clear arrival-window expectations, and opt-in seasonal/move-in checklists in the app."
         )
@@ -1704,8 +1729,16 @@ def _build_question_finding(
             "When users hit friction in AC/appliance repair or deep cleaning, they switch back to society technicians, local parlors, "
             "or competitors like NoBroker and YesMadam."
         )
+        bad_experience_view = (
+            f"{bad_exp_count} vocal 1–2★ complaints: inconsistent quality across categories ('good for salon, bad for repair' — THM-10) "
+            "and surprise on-site scope/spare-part claims (THM-11) trigger immediate backlash."
+        )
+        silent_churn_needs_view = (
+            f"{needs_silent_count} silent-churn & need signals: satisfied single-category users never realize UC covers adjacent services (THM-01) "
+            "or get lost in menu taxonomy (THM-02) and silently book elsewhere for their next need."
+        )
         in_scope_takeaway = (
-            "Customer-side UX fix: show clear 'What's Included vs. Add-Ons' scope guides and category-specific verified reviews before a customer tries a new category."
+            "Customer-side UX fix: show clear 'What's Included vs. Add-Ons' scope guides, symptom-first search, and category-specific verified reviews before a customer tries a new category."
         )
         core_insight = f"{direct_answer} {why_it_happens}"
     elif qid == "Q4":
@@ -1714,6 +1747,14 @@ def _build_question_finding(
         )
         why_it_happens = (
             "Last-minute cancellations, rushed/incomplete work, surprise on-site scope changes, and unresolved tickets break trust far more than minor inconveniences."
+        )
+        bad_experience_view = (
+            f"{bad_exp_count} vocal 1–2★ complaints: explicit churn follows unannounced cancellations (THM-14), unresolved bot-only support (THM-13), "
+            "or property/appliance damage (THM-12)."
+        )
+        silent_churn_needs_view = (
+            f"{needs_silent_count} silent-churn & need signals: loyal users who cannot re-book their favorite pro (THM-16) or hit unavailable slots (THM-06) "
+            "quietly drift away without writing a negative review."
         )
         in_scope_takeaway = (
             "Customer-side UX fix: offer 2-tap 'Re-book Favorite Pro', transparent self-serve slot recovery when delayed, and a direct human support escape hatch."
@@ -1726,8 +1767,16 @@ def _build_question_finding(
         why_it_happens = (
             "Users fall back on offline networks when slots are unavailable, after a bad UC experience, or by saving a trusted technician's direct phone number for off-app bookings."
         )
+        bad_experience_view = (
+            f"{bad_exp_count} vocal 1–2★ complaints: after a bad UC visit or bot loop, users swear off the app and tell others to use local vendors (THM-09) "
+            "or quick-service rivals (THM-15)."
+        )
+        silent_churn_needs_view = (
+            f"{needs_silent_count} silent-churn & need signals: even happy users quietly go off-app for small single-tap/switch jobs (THM-03), "
+            "when UC slots are full (THM-06), or by calling a favorite pro directly (THM-16)."
+        )
         in_scope_takeaway = (
-            "Customer-side UX fix: let customers save preferred professionals and home-service notes in-app so rebooking a trusted person is faster than calling off-app."
+            "Customer-side UX fix: let customers save preferred professionals and home-service notes in-app, and surface quick single-item fixes so rebooking in-app beats calling off-app."
         )
         core_insight = f"{direct_answer} {why_it_happens}"
     elif qid == "Q6":
@@ -1736,6 +1785,14 @@ def _build_question_finding(
         )
         why_it_happens = (
             "Unresolved complaints, AI bot loops, property/appliance damage, and fear of rating retaliation permanently separate churned users from retained cohorts."
+        )
+        bad_experience_view = (
+            f"{bad_exp_count} vocal 1–2★ complaints: acute trust breaks (support abandonment, damage, or rating-retaliation fear) separate vocal churners "
+            "from retained cohorts."
+        )
+        silent_churn_needs_view = (
+            f"{needs_silent_count} silent-churn & need signals: investor filings show 18–23% of NTV comes from non-repeaters who never return quietly "
+            "due to single-category mental models (THM-01), multi-room scope confusion (THM-07), or forgotten maintenance cycles (THM-08)."
         )
         in_scope_takeaway = (
             "Customer-side UX fix: guarantee anonymous ratings in the customer UI, add live visit-status sharing with family, and provide transparent human ticket tracking."
@@ -1748,6 +1805,14 @@ def _build_question_finding(
         why_it_happens = (
             "Metro Tier-1 cities (Delhi NCR, Bengaluru, Mumbai, Hyderabad, Pune) dominate volume and show stronger mature cohorts than developing Tier-2 markets."
         )
+        bad_experience_view = (
+            f"{bad_exp_count} vocal 1–2★ complaints: AC/Appliance repair triggers scope/diagnostic surprises (THM-11), while Deep Cleaning triggers "
+            "incomplete-cleanliness and safety complaints (THM-10, THM-12)."
+        )
+        silent_churn_needs_view = (
+            f"{needs_silent_count} silent-churn & need signals: Tier-2 cities and non-salon categories suffer hyperlocal slot dead-ends (THM-06) "
+            "and multi-room/combo scope confusion (THM-07), causing quiet drop-off."
+        )
         in_scope_takeaway = (
             "Customer-side UX fix: tailor the customer app's pre-booking scope checklist and post-visit sign-off flow by category (e.g., appliance functionality vs. deep-clean rooms)."
         )
@@ -1758,6 +1823,14 @@ def _build_question_finding(
         )
         why_it_happens = (
             "Across sources, users feel trapped by Ria AI bot loops, surprised by on-site scope mismatches, worried about sharing honest low ratings, and frustrated by last-minute reschedules."
+        )
+        bad_experience_view = (
+            f"{bad_exp_count} vocal 1–2★ complaints: customers demand an escape from Ria AI bot loops (THM-13), reliable slot adherence (THM-14), "
+            "and zero surprise on-site scope changes (THM-11)."
+        )
+        silent_churn_needs_view = (
+            f"{needs_silent_count} silent-churn & need signals: silent non-returners need proactive maintenance/seasonal reminders (THM-05, THM-08), "
+            "clearer multi-room checklists (THM-07), and 2-tap favorite-pro rebooking (THM-16)."
         )
         in_scope_takeaway = (
             "Customer-side UX fix: prioritize human support escalation, favorite-pro rebooking, anonymous rating safety, upfront scope clarity, and live slot/ETA transparency (no pricing or partner-management changes)."
@@ -1803,6 +1876,10 @@ def _build_question_finding(
         "structured_answer": {
             "direct_answer": direct_answer,
             "why_it_happens": why_it_happens,
+            "bad_experience_view": bad_experience_view,
+            "silent_churn_needs_view": silent_churn_needs_view,
+            "bad_exp_count": bad_exp_count,
+            "needs_silent_count": needs_silent_count,
             "key_numbers": key_numbers_text,
             "in_scope_takeaway": in_scope_takeaway,
         },
@@ -2206,26 +2283,34 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
                 **item,
                 "business_outcome": th_sum["business_outcome"],
                 "cross_category_path": th_sum["cross_category_path"],
+                "selection_reason": (
+                    f"Selected as #1 because it combines high content volume ({th_sum['count']} records) with the highest negative review share "
+                    f"({th_sum['neg_pct']}% negative — {th_sum['neg_count']} negative reviews, {th_sum['avg_rating']}★ avg) among high-volume themes (≥15 records)."
+                ),
                 "proof_quotes": proof_quotes,
             }
 
     # Build Silent-Churn & Unmet Needs Overview (THM-01..THM-08: why customers quietly never return without complaining)
     need_theme_ids = {f"THM-0{i}" for i in range(1, 9)}
     need_reviews = [r for r in reviews if any(tid in need_theme_ids for tid in r.get("themes", []))]
-    need_tag_ctr = Counter(t for r in need_reviews for t in r.get("theme_tags", []))
-    need_all_tag_ctr = Counter(t for r in reviews for t in r.get("theme_tags", []))
+    need_neg_reviews = [r for r in need_reviews if r["rating"] <= 2]
+    need_tag_ctr = Counter(t for r in (need_neg_reviews or need_reviews) for t in r.get("theme_tags", []))
+    need_all_tag_ctr = Counter(t for r in need_reviews for t in r.get("theme_tags", []))
     top_need_tags = []
     for tag_name, n_cnt in need_tag_ctr.most_common(5):
+        t_tot = need_all_tag_ctr.get(tag_name, n_cnt)
         th_match_ctr = Counter(
             r["themes"][0]
-            for r in need_reviews
+            for r in (need_neg_reviews or need_reviews)
             if tag_name in r.get("theme_tags", []) and r.get("themes")
         )
         primary_th_id = th_match_ctr.most_common(1)[0][0] if th_match_ctr else ""
         top_need_tags.append({
             "tag": tag_name,
             "count": n_cnt,
-            "total_count": need_all_tag_ctr.get(tag_name, n_cnt),
+            "neg_count": n_cnt,
+            "total_count": t_tot,
+            "neg_pct": round((n_cnt / t_tot) * 100, 1) if t_tot else 0.0,
             "theme_id": primary_th_id,
             "theme_name": theme_name_by_id.get(primary_th_id, ""),
         })
@@ -2233,7 +2318,7 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
 
     sorted_need_themes = sorted(
         [t for t in themes_summary if t["id"] in need_theme_ids],
-        key=lambda x: (x["count"], x["neg_count"]),
+        key=lambda x: (1 if x["count"] >= 15 else 0, x["neg_pct"], x["neg_count"]),
         reverse=True,
     )
     need_problems = []
@@ -2241,17 +2326,18 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
     for rank_idx, th_sum in enumerate(sorted_need_themes, start=1):
         th_id = th_sum["id"]
         matched_all = [r for r in reviews if th_id in r.get("themes", [])]
-        # Prefer rich non-App-Store / investor / Reddit / YouTube / balanced records to surface silent-churn & need triggers
+        matched_neg = [r for r in matched_all if r["rating"] <= 2]
+        pool = matched_neg if matched_neg else matched_all
         pool_sorted = sorted(
-            matched_all,
+            pool,
             key=lambda r: (
                 0 if r.get("source_url") else 1,
-                0 if r.get("source_group") in ("Shareholder Letters & Earnings", "Reddit & Social", "YouTube") else 1,
-                abs(len(r.get("text", "")) - 240),
+                r["rating"],
+                abs(len(r.get("text", "")) - 220),
             ),
         )
-        tag_ctr = Counter(t for r in matched_all for t in r.get("theme_tags", []))
-        cat_ctr = Counter(c for r in matched_all for c in r.get("categories", []))
+        tag_ctr = Counter(t for r in pool for t in r.get("theme_tags", []))
+        cat_ctr = Counter(c for r in pool for c in r.get("categories", []))
         top_tags_list = [f"{t} ({n})" for t, n in tag_ctr.most_common(4)]
         top_tags_plain = [t for t, _ in tag_ctr.most_common(4)]
         top_cats_list = [c for c, _ in cat_ctr.most_common(3)]
@@ -2261,8 +2347,8 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
         discovered_problem = cs_entry.get("problem", th_sum["business_outcome"])
         customer_solution = cs_entry.get("solution", "Customer-side in-app discovery and recurring need reminders.")
         why_text = (
-            f"{th_sum['count']} records ({th_sum['neg_pct']}% negative, avg {th_sum['avg_rating']}★) show silent-churn & discovery friction "
-            f"around {tags_str} in {cats_str}. Customers who hit these gaps rarely file complaints — they simply stop opening UC."
+            f"{th_sum['neg_count']} of {th_sum['count']} records ({th_sum['neg_pct']}%) are negative (1–2★), averaging {th_sum['avg_rating']}★. "
+            f"Customers report {tags_str} in {cats_str} — friction that causes silent drop-off without repeat visits."
         )
         best_proof = None
         if pool_sorted:
@@ -2308,6 +2394,10 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
                 **n_item,
                 "business_outcome": th_sum["business_outcome"],
                 "cross_category_path": th_sum["cross_category_path"],
+                "selection_reason": (
+                    f"Selected as #1 because it combines high content volume ({th_sum['count']} records) with the highest negative review share "
+                    f"({th_sum['neg_pct']}% negative — {th_sum['neg_count']} negative reviews, {th_sum['avg_rating']}★ avg) among high-volume silent-churn/need themes (≥15 records)."
+                ),
                 "proof_quotes": proof_quotes,
             }
 

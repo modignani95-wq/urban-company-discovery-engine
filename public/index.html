@@ -1456,8 +1456,8 @@
               <div style="font-size:0.74rem;color:var(--muted);margin-top:4px;">${(p.top_tags || []).slice(0, 2).map(t => esc(t)).join(" · ")}</div>
             </td>
             <td style="white-space:nowrap;padding:12px 10px;">
-              <div style="font-weight:700;color:${accentColor};">${isNeeds ? `${p.count} records` : `${p.neg_pct}% neg`}</div>
-              <div style="font-size:0.75rem;color:var(--muted);">${isNeeds ? `${p.neg_pct}% neg · ${p.avg_rating}★` : `${p.neg_count} / ${p.count} · ${p.avg_rating}★`}</div>
+              <div style="font-weight:700;color:${accentColor};">${p.neg_pct}% neg</div>
+              <div style="font-size:0.75rem;color:var(--muted);">${p.neg_count} / ${p.count} · ${p.avg_rating}★</div>
             </td>
             <td style="font-size:0.82rem;line-height:1.45;min-width:230px;padding:12px 10px;">
               <div style="font-weight:600;color:#111827;margin-bottom:3px;">${esc(p.discovered_problem || "")}</div>
@@ -1511,9 +1511,10 @@
                 </div>
                 <h2 style="margin:4px 0 4px;font-size:1.25rem;color:#111827;">${esc(topP.id)}: ${esc(topP.name)}</h2>
                 <div style="font-size:0.78rem;color:var(--muted);">Customer-side solutions only · No discounts, coupons, memberships, pricing, or partner-management changes</div>
+                ${topP.selection_reason ? `<div style="margin-top:6px;font-size:0.81rem;color:#334155;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;"><strong>Why Selected as #1:</strong> ${esc(topP.selection_reason)}</div>` : ""}
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <span class="pill ${isNeeds ? "pill-neu" : "pill-neg"}">${isNeeds ? `${topP.count} records (${topP.neg_pct}% neg)` : `${topP.neg_pct}% negative (${topP.neg_count} / ${topP.count})`}</span>
+                <span class="pill pill-neg">${topP.neg_pct}% negative (${topP.neg_count} / ${topP.count})</span>
                 <span class="pill pill-neu">${topP.avg_rating} ★ Avg</span>
               </div>
             </div>
@@ -1558,7 +1559,7 @@
                   <tr>
                     <th style="text-align:center;">Rank</th>
                     <th>Theme</th>
-                    <th>${isNeeds ? "Volume" : "Negative %"}</th>
+                    <th>Negative %</th>
                     <th>${isNeeds ? "Why Customers Silently Churn" : "Discovered Problem"}</th>
                     <th>Customer-Side Solution</th>
                     <th>Proof</th>
@@ -1592,6 +1593,17 @@
               <div style="font-size:0.77rem;color:#4338ca;border-top:1px solid #c7d2fe;padding-top:6px;">${esc(sa.key_numbers)}</div>
             </div>
           </div>
+          ${(sa.bad_experience_view || sa.silent_churn_needs_view) ? `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:10px;">
+            <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:11px 14px;line-height:1.5;">
+              <div style="font-size:0.73rem;font-weight:700;color:#b91c1c;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;">Bad Experience (Vocal 1–2★)</div>
+              <div style="font-size:0.83rem;color:#374151;">${esc(sa.bad_experience_view || "")}</div>
+            </div>
+            <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px;padding:11px 14px;line-height:1.5;">
+              <div style="font-size:0.73rem;font-weight:700;color:#5b21b6;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;">Silent Churn &amp; Needs (Never Came Back)</div>
+              <div style="font-size:0.83rem;color:#374151;">${esc(sa.silent_churn_needs_view || "")}</div>
+            </div>
+          </div>` : ""}
         ` : `
           <div class="q-summary" style="white-space:pre-line;line-height:1.6;">
             <div style="font-weight:700;color:var(--accent);margin-bottom:4px;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.03em;">Content Overview &amp; Synthesized Answer</div>
