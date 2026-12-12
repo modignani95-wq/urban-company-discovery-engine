@@ -530,6 +530,13 @@
 
     <section id="tab-questions" class="tab-panel active">
       <div id="questionsExecutiveOverview" style="margin-bottom:20px;"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <h3 style="margin:0;font-size:1.05rem;">8 Research Questions — Detailed Answers</h3>
+          <div style="font-size:0.8rem;color:var(--muted);">Includes Bad Experience (1–2★), Silent Churn &amp; Needs, and Customer-Side UX Takeaways</div>
+        </div>
+        <button class="btn btn-primary" id="downloadQuestionsCsvBtn" onclick="downloadQuestionsCsv()">Download 8 Answers CSV</button>
+      </div>
       <div class="q-list" id="questionsList">
         <div class="loading">Loading multi-source Urban Company analysis...</div>
       </div>
@@ -1453,11 +1460,15 @@
             </td>
             <td style="min-width:190px;padding:12px 10px;">
               <div style="font-weight:700;color:#111827;line-height:1.35;">${esc(p.id)}: ${esc(p.name)}</div>
-              <div style="font-size:0.74rem;color:var(--muted);margin-top:4px;">${(p.top_tags || []).slice(0, 2).map(t => esc(t)).join(" · ")}</div>
+              <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
+                <span class="tag" style="background:${p.issue_ownership === "Platform-Side Issue" ? "#fef3c7" : "#dbeafe"};color:${p.issue_ownership === "Platform-Side Issue" ? "#92400e" : "#1e40af"};font-weight:700;">${esc(p.issue_ownership || "Customer-Side Issue")}</span>
+                <span style="font-size:0.73rem;color:var(--muted);">${(p.top_tags || []).slice(0, 2).map(t => esc(t)).join(" · ")}</span>
+              </div>
+              ${p.ownership_reason ? `<div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">${esc(p.ownership_reason)}</div>` : ""}
             </td>
             <td style="white-space:nowrap;padding:12px 10px;">
-              <div style="font-weight:700;color:${accentColor};">${p.neg_pct}% neg</div>
-              <div style="font-size:0.75rem;color:var(--muted);">${p.neg_count} / ${p.count} · ${p.avg_rating}★</div>
+              <div style="font-weight:700;color:${accentColor};">${isNeeds ? `${p.count} records` : `${p.neg_pct}% neg`}</div>
+              <div style="font-size:0.75rem;color:var(--muted);">${isNeeds ? `${p.avg_rating}★ avg` : `${p.neg_count} / ${p.count} · ${p.avg_rating}★`}</div>
             </td>
             <td style="font-size:0.82rem;line-height:1.45;min-width:230px;padding:12px 10px;">
               <div style="font-weight:600;color:#111827;margin-bottom:3px;">${esc(p.discovered_problem || "")}</div>
@@ -1514,7 +1525,8 @@
                 ${topP.selection_reason ? `<div style="margin-top:6px;font-size:0.81rem;color:#334155;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;"><strong>Why Selected as #1:</strong> ${esc(topP.selection_reason)}</div>` : ""}
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <span class="pill pill-neg">${topP.neg_pct}% negative (${topP.neg_count} / ${topP.count})</span>
+                <span class="pill" style="background:#dbeafe;color:#1e40af;font-weight:700;">${esc(topP.issue_ownership || "Customer-Side Issue")}</span>
+                <span class="pill ${isNeeds ? "pill-neu" : "pill-neg"}">${isNeeds ? `${topP.count} records` : `${topP.neg_pct}% negative (${topP.neg_count} / ${topP.count})`}</span>
                 <span class="pill pill-neu">${topP.avg_rating} ★ Avg</span>
               </div>
             </div>
@@ -1559,7 +1571,7 @@
                   <tr>
                     <th style="text-align:center;">Rank</th>
                     <th>Theme</th>
-                    <th>Negative %</th>
+                    <th>${isNeeds ? "Content Volume" : "Negative %"}</th>
                     <th>${isNeeds ? "Why Customers Silently Churn" : "Discovered Problem"}</th>
                     <th>Customer-Side Solution</th>
                     <th>Proof</th>
@@ -1572,6 +1584,56 @@
         `;
       };
       window.renderExecutiveOverview();
+
+      window.downloadQuestionsCsv = function() {
+        const qs = (window._eoData && window._eoData.questions) || [];
+        if (!qs.length) {
+          alert("Please wait for the 8 Research Questions to finish loading.");
+          return;
+        }
+        const csvCell = (val) => `"${String(val == null ? "" : val).replace(/\r?\n/g, " ").replace(/"/g, '""')}"`;
+        const headers = [
+          "Question ID",
+          "Research Question",
+          "Matched Records",
+          "Coverage %",
+          "Avg Rating",
+          "Direct Answer",
+          "Why It Happens",
+          "Bad Experience (Vocal 1-2 Star)",
+          "Silent Churn & Needs (Never Came Back)",
+          "Customer-Side UX Takeaway",
+          "Key Numbers",
+          "Top Themes"
+        ];
+        const rows = [headers.map(csvCell).join(",")];
+        qs.forEach(q => {
+          const sa = q.structured_answer || {};
+          rows.push([
+            q.id || "",
+            q.title || "",
+            q.matched_count || 0,
+            `${q.coverage_pct || 0}%`,
+            q.avg_rating || 0,
+            sa.direct_answer || q.empirical_summary || "",
+            sa.why_it_happens || "",
+            sa.bad_experience_view || "",
+            sa.silent_churn_needs_view || "",
+            sa.in_scope_takeaway || "",
+            sa.key_numbers || "",
+            (q.key_themes || []).join(" | ")
+          ].map(csvCell).join(","));
+        });
+        const blob = new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "urban_company_8_research_questions.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      };
 
       // Questions
       const qHtml = d.questions.map((q, idx) => {

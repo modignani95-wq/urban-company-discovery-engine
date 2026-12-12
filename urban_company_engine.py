@@ -2084,6 +2084,25 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
         ],
     }
 
+    THEME_OWNERSHIP = {
+        "THM-01": ("Customer-Side Issue", "Customer mental model & in-app multi-category discovery"),
+        "THM-02": ("Customer-Side Issue", "Customer search & menu navigation UX"),
+        "THM-03": ("Customer-Side Issue", "Customer perception & micro-task discovery"),
+        "THM-04": ("Customer-Side Issue", "Post-visit follow-up & adjacent-need UX"),
+        "THM-05": ("Customer-Side Issue", "Seasonal, move-in & lifecycle customer reminders"),
+        "THM-06": ("Platform-Side Issue", "Hyperlocal supply & slot capacity (operations/supply)"),
+        "THM-07": ("Customer-Side Issue", "Pre-checkout room/combo scope clarity"),
+        "THM-08": ("Customer-Side Issue", "Customer recurring maintenance cadence reminders"),
+        "THM-09": ("Customer-Side Issue", "Customer value clarity & expectation calibration"),
+        "THM-10": ("Customer-Side Issue", "Cross-category trust, reviews & completion sign-off UX"),
+        "THM-11": ("Customer-Side Issue", "Upfront included vs. add-ons scope approval UX"),
+        "THM-12": ("Customer-Side Issue", "Customer safety comfort, live visit sharing & anonymous ratings"),
+        "THM-13": ("Customer-Side Issue", "Customer Help UX (Ria AI bot loop -> human escalation)"),
+        "THM-14": ("Platform-Side Issue", "Partner/operations slot fulfillment & arrival reliability"),
+        "THM-15": ("Customer-Side Issue", "Customer rebooking speed & fast-window clarity"),
+        "THM-16": ("Customer-Side Issue", "In-app favorite-professional rebooking continuity"),
+    }
+
     themes_summary = []
     for th in SELECTED_THEMES:
         matched_th = [r for r in reviews if th["id"] in r.get("themes", [])]
@@ -2092,6 +2111,7 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
         pos_cnt = sum(1 for r in matched_th if r["rating"] >= 4)
         neu_cnt = cnt - neg_cnt - pos_cnt
         avg_r = round(sum(r["rating"] for r in matched_th) / cnt, 2) if cnt else 0.0
+        own_label, own_reason = THEME_OWNERSHIP.get(th["id"], ("Customer-Side Issue", "Customer-side UX"))
         themes_summary.append({
             "id": th["id"],
             "outcome": th["outcome"],
@@ -2099,6 +2119,8 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
             "sheet_tags": th["sheet_tags"],
             "cross_category_path": th["cross_category_path"],
             "business_outcome": th["business_outcome"],
+            "issue_ownership": own_label,
+            "ownership_reason": own_reason,
             "count": cnt,
             "neg_count": neg_cnt,
             "pos_count": pos_cnt,
@@ -2178,7 +2200,7 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
 
     sorted_neg_themes = sorted(
         themes_summary,
-        key=lambda x: (1 if x["count"] >= 15 else 0, x["neg_pct"], x["neg_count"]),
+        key=lambda x: (1 if x.get("issue_ownership") == "Customer-Side Issue" else 0, 1 if x["count"] >= 15 else 0, x["neg_pct"], x["neg_count"]),
         reverse=True,
     )
     all_neg_reviews = [r for r in reviews if r["rating"] <= 2]
@@ -2259,6 +2281,8 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
             "avg_rating": th_sum["avg_rating"],
             "top_tags": top_tags_list,
             "top_categories": top_cats_list,
+            "issue_ownership": th_sum.get("issue_ownership", "Customer-Side Issue"),
+            "ownership_reason": th_sum.get("ownership_reason", ""),
             "discovered_problem": discovered_problem,
             "customer_side_solution": customer_solution,
             "why": why_text,
@@ -2284,33 +2308,31 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
                 "business_outcome": th_sum["business_outcome"],
                 "cross_category_path": th_sum["cross_category_path"],
                 "selection_reason": (
-                    f"Selected as #1 because it combines high content volume ({th_sum['count']} records) with the highest negative review share "
-                    f"({th_sum['neg_pct']}% negative — {th_sum['neg_count']} negative reviews, {th_sum['avg_rating']}★ avg) among high-volume themes (≥15 records)."
+                    f"Selected as the #1 Customer-Side Issue because it combines high content volume ({th_sum['count']} records) with the highest negative review share "
+                    f"({th_sum['neg_pct']}% negative — {th_sum['neg_count']} negative reviews, {th_sum['avg_rating']}★ avg) among customer-side themes (≥15 records); "
+                    "platform/supply-side issues are tagged separately."
                 ),
                 "proof_quotes": proof_quotes,
             }
 
-    # Build Silent-Churn & Unmet Needs Overview (THM-01..THM-08: why customers quietly never return without complaining)
+    # Build Silent-Churn & Unmet Needs Overview (THM-01..THM-08: ranked by content volume for Customer-Side issues)
     need_theme_ids = {f"THM-0{i}" for i in range(1, 9)}
     need_reviews = [r for r in reviews if any(tid in need_theme_ids for tid in r.get("themes", []))]
-    need_neg_reviews = [r for r in need_reviews if r["rating"] <= 2]
-    need_tag_ctr = Counter(t for r in (need_neg_reviews or need_reviews) for t in r.get("theme_tags", []))
-    need_all_tag_ctr = Counter(t for r in need_reviews for t in r.get("theme_tags", []))
+    need_tag_ctr = Counter(t for r in need_reviews for t in r.get("theme_tags", []))
+    need_all_tag_ctr = Counter(t for r in reviews for t in r.get("theme_tags", []))
     top_need_tags = []
     for tag_name, n_cnt in need_tag_ctr.most_common(5):
         t_tot = need_all_tag_ctr.get(tag_name, n_cnt)
         th_match_ctr = Counter(
             r["themes"][0]
-            for r in (need_neg_reviews or need_reviews)
+            for r in need_reviews
             if tag_name in r.get("theme_tags", []) and r.get("themes")
         )
         primary_th_id = th_match_ctr.most_common(1)[0][0] if th_match_ctr else ""
         top_need_tags.append({
             "tag": tag_name,
             "count": n_cnt,
-            "neg_count": n_cnt,
             "total_count": t_tot,
-            "neg_pct": round((n_cnt / t_tot) * 100, 1) if t_tot else 0.0,
             "theme_id": primary_th_id,
             "theme_name": theme_name_by_id.get(primary_th_id, ""),
         })
@@ -2318,7 +2340,7 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
 
     sorted_need_themes = sorted(
         [t for t in themes_summary if t["id"] in need_theme_ids],
-        key=lambda x: (1 if x["count"] >= 15 else 0, x["neg_pct"], x["neg_count"]),
+        key=lambda x: (1 if x.get("issue_ownership") == "Customer-Side Issue" else 0, x["count"], x["neg_count"]),
         reverse=True,
     )
     need_problems = []
@@ -2326,18 +2348,16 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
     for rank_idx, th_sum in enumerate(sorted_need_themes, start=1):
         th_id = th_sum["id"]
         matched_all = [r for r in reviews if th_id in r.get("themes", [])]
-        matched_neg = [r for r in matched_all if r["rating"] <= 2]
-        pool = matched_neg if matched_neg else matched_all
         pool_sorted = sorted(
-            pool,
+            matched_all,
             key=lambda r: (
                 0 if r.get("source_url") else 1,
-                r["rating"],
+                0 if r.get("source_group") in ("Shareholder Letters & Earnings", "Reddit & Social", "YouTube") else 1,
                 abs(len(r.get("text", "")) - 220),
             ),
         )
-        tag_ctr = Counter(t for r in pool for t in r.get("theme_tags", []))
-        cat_ctr = Counter(c for r in pool for c in r.get("categories", []))
+        tag_ctr = Counter(t for r in matched_all for t in r.get("theme_tags", []))
+        cat_ctr = Counter(c for r in matched_all for c in r.get("categories", []))
         top_tags_list = [f"{t} ({n})" for t, n in tag_ctr.most_common(4)]
         top_tags_plain = [t for t, _ in tag_ctr.most_common(4)]
         top_cats_list = [c for c, _ in cat_ctr.most_common(3)]
@@ -2347,8 +2367,8 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
         discovered_problem = cs_entry.get("problem", th_sum["business_outcome"])
         customer_solution = cs_entry.get("solution", "Customer-side in-app discovery and recurring need reminders.")
         why_text = (
-            f"{th_sum['neg_count']} of {th_sum['count']} records ({th_sum['neg_pct']}%) are negative (1–2★), averaging {th_sum['avg_rating']}★. "
-            f"Customers report {tags_str} in {cats_str} — friction that causes silent drop-off without repeat visits."
+            f"{th_sum['count']} records (avg {th_sum['avg_rating']}★) show silent-churn & discovery friction "
+            f"around {tags_str} in {cats_str} — customers who hit these gaps rarely complain, they simply stop booking UC."
         )
         best_proof = None
         if pool_sorted:
@@ -2371,6 +2391,8 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
             "avg_rating": th_sum["avg_rating"],
             "top_tags": top_tags_list,
             "top_categories": top_cats_list,
+            "issue_ownership": th_sum.get("issue_ownership", "Customer-Side Issue"),
+            "ownership_reason": th_sum.get("ownership_reason", ""),
             "discovered_problem": discovered_problem,
             "customer_side_solution": customer_solution,
             "why": why_text,
@@ -2395,8 +2417,8 @@ def get_urban_company_analysis(force_refresh: bool = False) -> Dict[str, Any]:
                 "business_outcome": th_sum["business_outcome"],
                 "cross_category_path": th_sum["cross_category_path"],
                 "selection_reason": (
-                    f"Selected as #1 because it combines high content volume ({th_sum['count']} records) with the highest negative review share "
-                    f"({th_sum['neg_pct']}% negative — {th_sum['neg_count']} negative reviews, {th_sum['avg_rating']}★ avg) among high-volume silent-churn/need themes (≥15 records)."
+                    f"Selected as the #1 Customer-Side Silent-Churn / Need Driver because it has the highest content volume ({th_sum['count']} records) "
+                    "among customer-side need themes (THM-01–THM-08); platform/supply-side issues like slot availability (THM-06) are tagged separately."
                 ),
                 "proof_quotes": proof_quotes,
             }
